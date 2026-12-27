@@ -13,10 +13,13 @@ Version 0.0.3 will have
 - Track tangible cashflow / impact associated with projects on the economics page
 - On quantified self page, default view should be day instead of week.
 - Rings are broken
-Bugs found
+
+
+#### Bugs found on 0.0.2
 - 12/25 the economics rings should have November-December in the first quadrant
 - 12/25 the landing page should be intractable with moving around the spheres. And the demo should be seeded with more growtopian characters
-- 12/27 the IOS web page does not load seamlessly. Improve UX for mobile. 
+- 12/27 the IOS web page does not load seamlessly. Improve UX for mobile.
+
 ## [0.0.2] - 2026-12-25
 Added the new economics, Quantified self and Imagery tab
 
