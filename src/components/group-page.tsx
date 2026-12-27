@@ -37,8 +37,8 @@ function Description({
     await queryClient.invalidateQueries({ queryKey: [target.id ? "groups" : "settings"] });
   });
   return (
-    <div className="flex min-h-full flex-col px-8 py-12 sm:px-14">
-      <SheetTitle className="font-display text-4xl tracking-tight">
+    <div className="flex min-h-full flex-col px-4 py-8 sm:px-14 sm:py-12">
+      <SheetTitle className="pr-10 font-display text-3xl tracking-tight break-words sm:text-4xl">
         {redact.title(target.name)}
       </SheetTitle>
       {redact.on ? (

@@ -56,7 +56,7 @@ export function GoalCards({
                 </button>
               </h2>
               {goal.one_liner && (
-                <p className="mt-1 overflow-x-auto whitespace-nowrap text-sm text-muted-foreground">
+                <p className="mt-1 break-words text-sm text-muted-foreground">
                   {redact.text(goal.one_liner)}
                 </p>
               )}

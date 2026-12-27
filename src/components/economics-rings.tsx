@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   MONTH_LABELS,
   monthKey,
@@ -317,7 +318,7 @@ export function EconomicsRings({
     >
       <div
         ref={viewportRef}
-        className="pointer-events-auto relative w-[min(72vw,880px)] overflow-hidden pr-24"
+        className="pointer-events-auto relative w-full max-w-[880px] overflow-hidden pr-14 sm:w-[min(72vw,880px)] sm:pr-24"
         style={{ height: stepPx * 3 }}
       >
         <div
@@ -369,7 +370,7 @@ export function EconomicsRings({
               </div>
             );
           })}
-          <div className="pointer-events-none absolute top-0 right-0 flex h-full w-28 flex-col">
+          <div className="pointer-events-none absolute top-0 right-0 flex h-full w-14 flex-col sm:w-28">
             {stack.map((year, index) => {
               const dist = index - visualFocus;
               return (
@@ -456,6 +457,7 @@ function YearRing({
   onDeleteItem: (item: RingDrag) => void;
   onOpenMonth?: (month: string) => void;
 }) {
+  const compact = useIsMobile();
   const resizing = useRef<{ item: RingDrag; edge: "start" | "end" } | null>(null);
   useEffect(() => {
     const move = (event: globalThis.PointerEvent) => {
@@ -720,9 +722,10 @@ function YearRing({
               y={mid.y}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="pointer-events-none fill-neutral-100 text-[14px] font-medium"
+              className="pointer-events-none fill-neutral-100 font-medium"
+              fontSize={compact ? 26 : 14}
             >
-              {label}
+              {compact ? label.slice(0, 3) : label}
             </text>
           );
         })}

@@ -13,6 +13,7 @@ Version 0.0.3 will have
 - Track tangible cashflow / impact associated with projects on the economics page
 - On quantified self page, default view should be day instead of week.
 - Rings are broken
+- Signed-in pages fit a phone: the tab bar scrolls sideways, and other screens stay within the page width.
 
 
 #### Bugs found on 0.0.2

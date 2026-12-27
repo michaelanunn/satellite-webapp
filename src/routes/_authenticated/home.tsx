@@ -118,7 +118,7 @@ function HomePage() {
                 title="Remove quote"
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(q.id)}
-                className="absolute top-0 right-0 rounded-sm p-1 text-muted-foreground/40 hover:bg-accent hover:text-foreground"
+                className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-sm text-muted-foreground/40 hover:bg-accent hover:text-foreground sm:size-auto sm:p-1"
               >
                 <X className="size-3" />
               </button>
@@ -179,7 +179,7 @@ function AddThought({ people }: { people: { id: string; name: string }[] }) {
         <button
           type="button"
           aria-label="Add a thought for someone"
-          className="mt-3 flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="mt-3 flex size-11 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground sm:size-7"
         >
           <Plus className="size-4" />
         </button>

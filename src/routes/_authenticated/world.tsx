@@ -445,7 +445,25 @@ function WorldPage() {
         : top + 12 - b.minY * zoom,
     });
   }, []);
-  useLayoutEffect(home, [home, empty]);
+  useLayoutEffect(() => {
+    const el = viewportRef.current;
+    const b = bounds.current;
+    // Fitting every circle onto a phone shrinks people past a usable tap size.
+    // Open at a readable zoom, aligned to the first circles, and leave the rest to pan.
+    if (el && b && el.clientWidth < 768) {
+      const zoom = Math.min(
+        WORLD_ZOOM_DEFAULT,
+        Math.max(0.55, (el.clientWidth - 32) / Math.max(1, b.maxX - b.minX)),
+      );
+      setView({
+        zoom,
+        x: 16 - b.minX * zoom,
+        y: 72 - b.minY * zoom,
+      });
+      return;
+    }
+    home();
+  }, [home, empty]);
 
   useEffect(() => {
     const el = viewportRef.current;
@@ -722,7 +740,7 @@ function WorldPage() {
           <Button
             variant="outline"
             size="icon"
-            className="size-8"
+            className="size-11 sm:size-8"
             aria-label="Zoom out"
             onClick={() => zoomBy(1 / ZOOM_STEP)}
           >
@@ -734,7 +752,7 @@ function WorldPage() {
           <Button
             variant="outline"
             size="icon"
-            className="size-8"
+            className="size-11 sm:size-8"
             aria-label="Zoom in"
             onClick={() => zoomBy(ZOOM_STEP)}
           >
@@ -743,7 +761,7 @@ function WorldPage() {
           <Button
             variant="outline"
             size="icon"
-            className="size-8"
+            className="size-11 sm:size-8"
             aria-label="Fit the world"
             title="Fit the world"
             onClick={fit}
@@ -754,7 +772,7 @@ function WorldPage() {
         <Button
           variant={brush ? "default" : "outline"}
           size="icon"
-          className="size-8"
+          className="size-11 sm:size-8"
           aria-pressed={brush !== null}
           aria-label={brush ? "Done painting" : "Paint terrain"}
           title={brush ? "Done painting" : "Paint terrain"}
@@ -769,7 +787,7 @@ function WorldPage() {
         <Button
           variant={decorating ? "default" : "outline"}
           size="icon"
-          className="size-8"
+          className="size-11 sm:size-8"
           aria-pressed={decorating}
           aria-label={decorating ? "Done with rings" : "Rings"}
           title="Tap a circle or a person to change its ring"
@@ -781,7 +799,7 @@ function WorldPage() {
         >
           <Circle />
         </Button>
-        <div className="flex size-8 items-center justify-center rounded-md border border-input bg-background">
+        <div className="flex size-11 items-center justify-center rounded-md border border-input bg-background sm:size-8">
           <CardFilter
             label="Filter world circles"
             items={allClusters.map((cluster) => ({ id: cluster.key, name: cluster.label }))}
@@ -823,7 +841,7 @@ function WorldPage() {
                   aria-label={["Small brush", "Medium brush", "Large brush"][i]}
                   onClick={() => setBrush({ ...brush, width: w })}
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-sm border",
+                    "flex size-11 items-center justify-center rounded-sm border sm:size-8",
                     brush.width === w ? "border-ring bg-accent" : "border-transparent",
                   )}
                 >

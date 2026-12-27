@@ -68,19 +68,19 @@ export function PersonThoughts({ id }: { id: string }) {
         </ul>
       )}
       {!redact.on && (
-        <form onSubmit={submit} className="flex items-center gap-2">
+        <form onSubmit={submit} className="flex min-w-0 flex-wrap items-center gap-2">
           <input
             aria-label="New thought for next conversation"
             placeholder="Something to say next time…"
             value={body}
             maxLength={THOUGHT_MAX}
             onChange={(e) => setBody(e.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground/60"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-muted-foreground/60 sm:min-h-0 sm:text-sm"
           />
           <button
             type="submit"
             disabled={add.isPending || !body.trim()}
-            className="rounded-sm px-2 py-1 text-xs text-muted-foreground hover:bg-accent disabled:opacity-40"
+            className="min-h-11 shrink-0 rounded-sm px-2 py-1 text-xs text-muted-foreground hover:bg-accent disabled:opacity-40 sm:min-h-0"
           >
             {add.isPending ? "Keeping…" : "Keep thought"}
           </button>

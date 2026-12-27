@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { EmojiField } from "@/components/emoji-field";
@@ -66,6 +66,19 @@ export function GoalPage({
   const redact = useRedact();
   const goal = target === "new" || target === null ? null : target;
   const [title, setTitle] = useState("");
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = `${Math.max(el.scrollHeight, 48)}px`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [title, redact.on, target]);
   const [icon, setIcon] = useState<string>(GOAL_ICON_DEFAULT);
   const [oneLiner, setOneLiner] = useState("");
   const [notes, setNotes] = useState("");
@@ -170,7 +183,7 @@ export function GoalPage({
 
   return (
     <SidePage open={target !== null} onClose={close}>
-      <div className="flex min-h-full flex-col px-8 pt-12 sm:px-14">
+      <div className="flex min-h-full flex-col px-4 pt-8 sm:px-14 sm:pt-12">
         <SheetTitle className="sr-only">{goal ? `Edit ${noun}` : `New ${noun}`}</SheetTitle>
         {goal?.image_url ? (
           <GoalIcon icon={icon} imageUrl={goal.image_url} className="size-14" />
@@ -223,20 +236,29 @@ export function GoalPage({
             />
           </div>
         )}
-        <input
+        <textarea
+          ref={titleRef}
           aria-label={label}
           required
           autoFocus
+          rows={1}
           maxLength={200}
           autoComplete="off"
           value={redact.on ? redact.title(title) : title}
           disabled={redact.on}
           onChange={(e) => {
-            setTitle(e.target.value);
-            queue({ ...draft, title: e.target.value });
+            const next = e.target.value.replace(/\n/g, " ");
+            setTitle(next);
+            queue({ ...draft, title: next });
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.blur();
+            }
           }}
           placeholder={`Untitled ${noun}`}
-          className="mt-3 w-full border-0 bg-transparent font-display text-4xl tracking-tight outline-hidden placeholder:text-muted-foreground/60"
+          className="mt-3 min-h-12 w-full shrink-0 resize-none border-0 bg-transparent pr-10 font-display text-3xl leading-tight tracking-tight outline-hidden placeholder:text-muted-foreground/60 sm:text-4xl"
         />
         <div className="mt-5 grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-sm">
           <label htmlFor="goal-one-liner" className="text-muted-foreground">
@@ -320,7 +342,7 @@ export function GoalPage({
             className="mt-6 min-h-[50vh] w-full flex-1 resize-none border-0 bg-transparent text-[15px] leading-7 outline-hidden placeholder:text-muted-foreground/60"
           />
         )}
-        <div className="sticky bottom-0 -mx-8 flex items-center justify-between gap-2 border-t border-border bg-background px-8 py-3 sm:-mx-14 sm:px-14">
+        <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-border bg-background px-4 py-3 sm:-mx-14 sm:px-14">
           <span aria-live="polite" className="text-xs text-muted-foreground">
             {status === "saving" ? "Saving…" : status === "saved" ? "Saved" : ""}
           </span>

@@ -241,8 +241,8 @@ function WeekGlance({
           <ChevronRight className="size-4" />
         </button>
       </div>
-      <div className="overflow-x-auto">
-        <div className="grid min-w-[56rem] grid-cols-7 overflow-hidden rounded-xl border border-border">
+      <div>
+        <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-border md:grid-cols-7">
           {week.map((entry, index) => {
             const iso = days[index] ?? entry.date;
             const lines = [...entry.food, ...entry.actions, ...entry.milestones].slice(0, 4);
@@ -254,7 +254,7 @@ function WeekGlance({
                 onClick={() => onOpen(iso)}
                 aria-label={`${WEEKDAYS[index]} ${iso}`}
                 className={cn(
-                  "flex min-h-64 flex-col gap-3 border-l border-border px-3 py-4 text-left first:border-l-0 hover:bg-accent/40",
+                  "flex min-h-24 flex-col gap-3 border-t border-border px-3 py-4 text-left first:border-t-0 hover:bg-accent/40 md:min-h-64 md:border-t-0 md:border-l md:first:border-l-0",
                   iso === today && "bg-accent/30",
                   iso === selected && "ring-1 ring-inset ring-ring",
                 )}

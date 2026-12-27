@@ -304,7 +304,7 @@ function RelationshipsPage() {
               replace: true,
             })
           }
-          className="h-7 w-28 min-w-0 flex-1 max-w-40 rounded-sm border border-input bg-card px-2 outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-11 w-28 min-w-0 flex-1 max-w-40 rounded-sm border border-input bg-card px-2 text-base outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:h-7 sm:text-xs"
         />
         <div className="flex items-center gap-1">
           <CardFilter
@@ -329,14 +329,14 @@ function RelationshipsPage() {
               setDescription(null);
               setNotesOpen(true);
             }}
-            className="flex h-7 items-center gap-1 rounded-sm px-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="flex h-11 items-center gap-1 rounded-sm px-2 text-muted-foreground hover:bg-accent hover:text-foreground sm:h-7 sm:px-1.5"
           >
             <NotebookPen className="size-3.5" /> Notes
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] items-start gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
         {noteKeys
           .filter((key) => !settings.hidden_notes.includes(key))
           .filter((key) => {
@@ -525,10 +525,11 @@ function Note({
           <GripVertical className="size-3.5" />
         </span>
         {onRename ? (
-          <input
+          <textarea
             key={title}
             aria-label="Group name"
             title="Hold to open the description"
+            rows={1}
             onPointerDown={() => {
               hold.current = setTimeout(onOpenDescription, 500);
             }}
@@ -542,8 +543,18 @@ function Note({
             }}
             defaultValue={title}
             maxLength={80}
+            onInput={(e) => {
+              const el = e.currentTarget;
+              el.style.height = "auto";
+              el.style.height = `${el.scrollHeight}px`;
+            }}
+            ref={(el) => {
+              if (!el) return;
+              el.style.height = "auto";
+              el.style.height = `${el.scrollHeight}px`;
+            }}
             onBlur={(e) => {
-              const next = e.target.value.trim();
+              const next = e.target.value.trim().replace(/\s+/g, " ");
               if (next && next !== title) onRename(next);
               else e.target.value = title;
             }}
@@ -551,12 +562,15 @@ function Note({
               if (e.key === "Enter" && e.altKey) {
                 e.preventDefault();
                 onOpenDescription();
-              } else if (e.key === "Enter") e.currentTarget.blur();
+              } else if (e.key === "Enter") {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
             }}
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold outline-hidden focus-visible:underline"
+            className="min-h-11 min-w-0 flex-1 resize-none overflow-hidden border-0 bg-transparent text-sm font-semibold leading-5 outline-hidden focus-visible:underline sm:min-h-0"
           />
         ) : (
-          <h2 className="min-w-0 flex-1 text-sm font-semibold">{title}</h2>
+          <h2 className="min-w-0 flex-1 break-words text-sm font-semibold">{title}</h2>
         )}
         <span className="font-mono text-foreground/60">{people.length}</span>
         {group && onColor && (
@@ -566,7 +580,7 @@ function Note({
                 type="button"
                 aria-label={`Change colour of ${title}`}
                 title="Change colour"
-                className="rounded-sm p-0.5 text-foreground/50 hover:bg-background/30 hover:text-foreground"
+                className="flex size-11 items-center justify-center rounded-sm text-foreground/50 hover:bg-background/30 hover:text-foreground sm:size-auto sm:p-0.5"
               >
                 <Palette className="size-3" />
               </button>
@@ -598,7 +612,7 @@ function Note({
             aria-label={`Delete group ${title}`}
             title="Delete group (people are kept)"
             onClick={onDelete}
-            className="rounded-sm p-0.5 text-foreground/50 hover:bg-background/30 hover:text-foreground"
+            className="flex size-11 items-center justify-center rounded-sm text-foreground/50 hover:bg-background/30 hover:text-foreground sm:size-auto sm:p-0.5"
           >
             <X className="size-3" />
           </button>
@@ -632,7 +646,7 @@ function Note({
               }
               title={group ? `Back to ${orbitName}` : "Remove this person"}
               onClick={() => onRemove(p)}
-              className="rounded-sm p-0.5 text-foreground/40 hover:bg-background/30 hover:text-foreground"
+              className="flex size-11 shrink-0 items-center justify-center rounded-sm text-foreground/40 hover:bg-background/30 hover:text-foreground sm:size-auto sm:p-0.5"
             >
               <X className="size-3" />
             </button>
@@ -647,7 +661,7 @@ function Note({
           autoComplete="off"
           onChange={(e) => setName(e.target.value)}
           placeholder="+ name"
-          className="w-full border-0 bg-transparent leading-5 outline-hidden placeholder:text-foreground/45 focus-visible:placeholder:text-foreground/70"
+          className="min-h-11 w-full border-0 bg-transparent leading-5 outline-hidden placeholder:text-foreground/45 focus-visible:placeholder:text-foreground/70 sm:min-h-0"
         />
       </form>
     </section>

@@ -265,8 +265,8 @@ export function ProjectManagement({
                 )}
               </div>
               {!shut && (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[52rem] border-collapse text-sm">
+                <div className="stack-table md:overflow-x-auto">
+                  <table className="w-full min-w-0 border-collapse text-sm md:min-w-[52rem]">
                     <thead>
                       <tr className="border-b border-border text-left text-xs text-muted-foreground">
                         <th className="px-2 py-2 font-medium">Title</th>
@@ -338,12 +338,13 @@ export function ProjectManagement({
                                     />
                                   </PopoverContent>
                                 </Popover>
-                                <input
+                                <textarea
                                   aria-label={`Title of ${redact.title(project.title)}`}
+                                  rows={1}
                                   value={redact.on ? redact.title(project.title) : project.title}
                                   disabled={redact.on}
                                   onChange={(event) => {
-                                    const title = event.target.value;
+                                    const title = event.target.value.replace(/\n/g, " ");
                                     setProjects((old) =>
                                       old.map((item) =>
                                         item.id === project.id ? { ...item, title } : item,
@@ -368,7 +369,23 @@ export function ProjectManagement({
                                     }
                                     save(project.id, inputOf({ ...project, title }, { title }));
                                   }}
-                                  className="min-w-0 flex-1 bg-transparent outline-hidden"
+                                  onInput={(event) => {
+                                    const el = event.currentTarget;
+                                    el.style.height = "auto";
+                                    el.style.height = `${el.scrollHeight}px`;
+                                  }}
+                                  ref={(el) => {
+                                    if (!el) return;
+                                    el.style.height = "auto";
+                                    el.style.height = `${el.scrollHeight}px`;
+                                  }}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      event.preventDefault();
+                                      event.currentTarget.blur();
+                                    }
+                                  }}
+                                  className="min-h-11 min-w-0 flex-1 resize-none overflow-hidden bg-transparent leading-5 outline-hidden md:min-h-0"
                                 />
                                 <button
                                   type="button"
@@ -380,6 +397,7 @@ export function ProjectManagement({
                               </div>
                             </td>
                             <td className="px-2 py-1.5">
+                              <p className="mb-1 text-xs text-muted-foreground md:hidden">Status</p>
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <button
@@ -415,6 +433,9 @@ export function ProjectManagement({
                               </Popover>
                             </td>
                             <td className="px-2 py-1.5">
+                              <p className="mb-1 text-xs text-muted-foreground md:hidden">
+                                Start date
+                              </p>
                               <ProjectDateField
                                 label={`Start date of ${redact.title(project.title)}`}
                                 value={project.start_month}
@@ -429,6 +450,9 @@ export function ProjectManagement({
                               />
                             </td>
                             <td className="px-2 py-1.5">
+                              <p className="mb-1 text-xs text-muted-foreground md:hidden">
+                                Due date
+                              </p>
                               <ProjectDateField
                                 label={`Due date of ${redact.title(project.title)}`}
                                 value={project.end_month}
@@ -444,6 +468,9 @@ export function ProjectManagement({
                               />
                             </td>
                             <td className="px-2 py-1.5">
+                              <p className="mb-1 text-xs text-muted-foreground md:hidden">
+                                Assignee
+                              </p>
                               <div className="flex flex-wrap gap-x-1 text-xs">
                                 {assignees.length === 0 ? (
                                   <span className="text-muted-foreground">Drop a person</span>
@@ -470,6 +497,9 @@ export function ProjectManagement({
                               </div>
                             </td>
                             <td className="px-2 py-1.5">
+                              <p className="mb-1 text-xs text-muted-foreground md:hidden">
+                                Hours spent
+                              </p>
                               <input
                                 type="number"
                                 min={0}
@@ -537,7 +567,7 @@ function GroupName({
       disabled={disabled}
       onChange={(event) => setValue(event.target.value)}
       onBlur={() => onRename(value.replace(/\s+/g, " ").trim())}
-      className="bg-transparent font-display text-xl tracking-tight text-foreground outline-hidden"
+      className="min-w-0 w-full bg-transparent font-display text-xl tracking-tight text-foreground outline-hidden"
     />
   );
 }

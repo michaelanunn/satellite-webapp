@@ -240,10 +240,57 @@
     border-color: var(--color-border);
   }
 
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+  }
+}
+
+/* On a phone, wide tables stack into cards so the page itself never scrolls sideways. */
+@media (max-width: 767px) {
+  .stack-table {
+    overflow-x: visible;
+  }
+
+  .stack-table table {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .stack-table thead {
+    display: none;
+  }
+
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td,
+  .stack-table th,
+  .stack-table caption {
+    display: block;
+    width: 100%;
+  }
+
+  .stack-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0.25rem;
+  }
+
+  .stack-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .stack-table td,
+  .stack-table th {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    text-align: left;
   }
 }
 

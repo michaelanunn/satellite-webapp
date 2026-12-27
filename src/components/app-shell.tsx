@@ -72,12 +72,15 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
         ref={headerRef}
         className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm"
       >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
+        <div className="mx-auto flex max-w-6xl min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:gap-x-6">
           <Link to="/home" className="flex shrink-0 items-center gap-2">
             <BrandMark className="size-7" />
             <span className="font-display text-lg leading-none tracking-tight">Satellite</span>
           </Link>
-          <nav aria-label="Main" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
+          <nav
+            aria-label="Main"
+            className="order-3 -mx-4 flex w-[calc(100%+2rem)] max-w-[100vw] gap-1 overflow-x-auto overscroll-x-contain px-4 pb-0.5 sm:order-none sm:mx-0 sm:w-auto sm:max-w-none sm:overflow-x-visible sm:px-0 sm:pb-0"
+          >
             {NAV.map((item) => {
               const active = item.active(pathname);
               return (
@@ -86,7 +89,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
                   to={item.to}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-sm px-2.5 py-1.5 text-sm",
+                    "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-sm px-3 py-2 text-sm sm:min-h-0 sm:px-2.5 sm:py-1.5",
                     active
                       ? "bg-accent font-medium text-foreground"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -97,22 +100,25 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
               );
             })}
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-2">
               <Switch id="private-view" checked={redact.on} onCheckedChange={redact.toggle} />
               <Label htmlFor="private-view" className="flex items-center gap-1 text-sm font-normal">
                 <EyeOff className="size-3.5" />
-                Private view
+                <span className="hidden sm:inline">Private view</span>
+                <span className="sr-only sm:hidden">Private view</span>
               </Label>
             </div>
             <Button
               variant="ghost"
               size="sm"
+              className="min-h-11 px-2 sm:min-h-8"
               onClick={signOut}
               title={redact.on ? undefined : email}
             >
               <LogOut />
-              Sign out
+              <span className="hidden sm:inline">Sign out</span>
+              <span className="sr-only sm:hidden">Sign out</span>
             </Button>
           </div>
         </div>
@@ -124,6 +130,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
       </header>
       <main
         className={cn(
+          "min-w-0 overflow-x-clip",
           layout === "page" && "mx-auto max-w-6xl px-4 py-8",
           layout === "wide" && "px-4 py-6",
         )}

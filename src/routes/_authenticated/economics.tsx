@@ -238,7 +238,7 @@ function EconomicsPage() {
 
   return (
     <div
-      className="relative h-[calc(100vh-var(--shell-top,57px))] overflow-hidden"
+      className="relative flex min-h-[calc(100dvh-var(--shell-top,57px))] flex-col overflow-x-clip md:h-[calc(100vh-var(--shell-top,57px))] md:min-h-0 md:overflow-hidden"
       onPointerDown={(event) => {
         dragFrom.current = { x: event.clientX, y: event.clientY };
       }}
@@ -250,26 +250,28 @@ function EconomicsPage() {
       >
         {"<will be available in version 3>"}
       </p>
-      <EconomicsRings
-        years={years}
-        focusYear={focusYear}
-        selectedMonth={selectedMonth}
-        spans={spans}
-        dragging={dragging}
-        onSelectYear={setYear}
-        onSelectMonth={setSelectedMonth}
-        onDropItem={dropItem}
-        onStretchItem={stretchItem}
-        onResizeItem={resizeItem}
-        onGrabItem={setDragging}
-        onDeleteItem={(item) =>
-          clearSpan.mutate(item.kind === "person" ? `person:${item.id}` : `project:${item.id}`)
-        }
-        onOpenMonth={setOpenMonth}
-        onYearStep={(delta) => setYear(focusYear + delta)}
-      />
+      <div className="relative h-[22rem] w-full shrink-0 md:absolute md:inset-0 md:h-auto">
+        <EconomicsRings
+          years={years}
+          focusYear={focusYear}
+          selectedMonth={selectedMonth}
+          spans={spans}
+          dragging={dragging}
+          onSelectYear={setYear}
+          onSelectMonth={setSelectedMonth}
+          onDropItem={dropItem}
+          onStretchItem={stretchItem}
+          onResizeItem={resizeItem}
+          onGrabItem={setDragging}
+          onDeleteItem={(item) =>
+            clearSpan.mutate(item.kind === "person" ? `person:${item.id}` : `project:${item.id}`)
+          }
+          onOpenMonth={setOpenMonth}
+          onYearStep={(delta) => setYear(focusYear + delta)}
+        />
+      </div>
 
-      <aside className="absolute left-4 top-20 z-20 flex max-h-[calc(100%-6rem)] w-64 flex-col gap-3 overflow-auto">
+      <aside className="relative z-20 mx-4 mt-2 mb-6 flex w-auto flex-col gap-3 md:absolute md:left-4 md:top-20 md:mx-0 md:mt-0 md:mb-0 md:max-h-[calc(100%-6rem)] md:w-64 md:overflow-auto">
         <ProjectNote
           goals={projects.map((project) => ({
             id: project.id,
@@ -371,7 +373,7 @@ function MonthPage({
       }}
       className="absolute top-10 right-4 bottom-4 z-30 flex w-[min(34rem,calc(100%-2rem))] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl"
     >
-      <div className="flex items-start justify-between px-8 pt-8">
+      <div className="flex items-start justify-between px-4 pt-6 sm:px-8 sm:pt-8">
         <div>
           <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{year}</p>
           <h2 className="mt-1 font-display text-4xl tracking-tight">{label}</h2>
@@ -385,7 +387,7 @@ function MonthPage({
           <X className="size-4" />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto px-8 py-6">
+      <div className="min-h-0 flex-1 overflow-auto px-4 py-6 sm:px-8">
         <h3 className="text-xs font-medium text-muted-foreground">Projects</h3>
         {projects.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">Nothing placed here yet.</p>

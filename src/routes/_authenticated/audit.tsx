@@ -168,8 +168,8 @@ function AuditPage() {
             </section>
           )}
 
-          <section className="index-card overflow-x-auto">
-            <table className="w-full min-w-[44rem] text-sm">
+          <section className="index-card stack-table">
+            <table className="w-full min-w-0 text-sm md:min-w-[44rem]">
               <caption className="px-5 pt-5 pb-3 text-left font-display text-xl">
                 Everyone, biggest drain first
               </caption>
@@ -217,13 +217,18 @@ function AuditPage() {
                       </span>
                     </th>
                     <td className="px-2 py-2">
+                      <p className="mb-1 text-xs text-muted-foreground md:hidden">Lane / status</p>
                       <span className="flex flex-wrap gap-1">
                         <LaneBadge lane={r.lane} />
                         <StatusBadge status={r.status} />
                       </span>
                     </td>
-                    <td className="px-2 py-2 text-right font-mono">{r.interaction_count}</td>
                     <td className="px-2 py-2 text-right font-mono">
+                      <p className="mb-1 text-xs text-muted-foreground md:hidden">Entries</p>
+                      {r.interaction_count}
+                    </td>
+                    <td className="px-2 py-2 text-right font-mono">
+                      <p className="mb-1 text-xs text-muted-foreground md:hidden">Raw</p>
                       {formatEnergy(r.energy_total)}
                     </td>
                     <td
@@ -232,10 +237,19 @@ function AuditPage() {
                         r.score < 0 ? "text-danger" : r.score > 0 ? "text-positive" : "",
                       )}
                     >
+                      <p className="mb-1 text-xs font-sans font-normal text-muted-foreground md:hidden">
+                        Score
+                      </p>
                       {signed(r.score)}
                     </td>
-                    <td className="px-2 py-2 text-right font-mono">{r.self_betrayal_count}</td>
+                    <td className="px-2 py-2 text-right font-mono">
+                      <p className="mb-1 text-xs text-muted-foreground md:hidden">Self-betrayals</p>
+                      {r.self_betrayal_count}
+                    </td>
                     <td className="px-5 py-2 font-mono text-xs text-muted-foreground">
+                      <p className="mb-1 font-sans text-xs text-muted-foreground md:hidden">
+                        Last entry
+                      </p>
                       {formatDay(r.last_interaction_on)}
                     </td>
                   </tr>

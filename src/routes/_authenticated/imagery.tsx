@@ -1,5 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type FormEvent,
+} from "react";
 import { GripVertical, Palette, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardFilter } from "@/components/card-filter";
@@ -111,7 +118,7 @@ function ImageryPage() {
           placeholder="Search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-7 w-28 min-w-0 flex-1 max-w-40 rounded-sm border border-input bg-card px-2 outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-11 w-28 min-w-0 flex-1 max-w-40 rounded-sm border border-input bg-card px-2 text-base outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:h-7 sm:text-xs"
         />
         <CardFilter
           label="Filter imagery cards"
@@ -129,7 +136,7 @@ function ImageryPage() {
         />
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] items-start gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
         {noteKeys
           .filter((key) => !board.hidden.includes(key))
           .filter((key) => {
@@ -368,23 +375,37 @@ function MemoryNote({
           <GripVertical className="size-3.5" />
         </span>
         {onRename ? (
-          <input
+          <textarea
             key={title}
             aria-label="Group name"
+            rows={1}
             defaultValue={title}
             maxLength={80}
+            onInput={(event) => {
+              const el = event.currentTarget;
+              el.style.height = "auto";
+              el.style.height = `${el.scrollHeight}px`;
+            }}
+            ref={(el) => {
+              if (!el) return;
+              el.style.height = "auto";
+              el.style.height = `${el.scrollHeight}px`;
+            }}
             onBlur={(event) => {
-              const next = event.target.value.trim();
+              const next = event.target.value.trim().replace(/\s+/g, " ");
               if (next && next !== title) onRename(next);
               else event.target.value = title;
             }}
             onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
+              if (event.key === "Enter") {
+                event.preventDefault();
+                event.currentTarget.blur();
+              }
             }}
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold outline-hidden focus-visible:underline"
+            className="min-h-11 min-w-0 flex-1 resize-none overflow-hidden border-0 bg-transparent text-sm font-semibold leading-5 outline-hidden focus-visible:underline sm:min-h-0"
           />
         ) : (
-          <h2 className="min-w-0 flex-1 text-sm font-semibold">{title}</h2>
+          <h2 className="min-w-0 flex-1 break-words text-sm font-semibold">{title}</h2>
         )}
         <span className="font-mono text-foreground/60">{memories.length}</span>
         {group && onColor && (
@@ -394,7 +415,7 @@ function MemoryNote({
                 type="button"
                 aria-label={`Change colour of ${title}`}
                 title="Change colour"
-                className="rounded-sm p-0.5 text-foreground/50 hover:bg-background/30 hover:text-foreground"
+                className="flex size-11 items-center justify-center rounded-sm text-foreground/50 hover:bg-background/30 hover:text-foreground sm:size-auto sm:p-0.5"
               >
                 <Palette className="size-3" />
               </button>
@@ -426,7 +447,7 @@ function MemoryNote({
             aria-label={`Delete group ${title}`}
             title="Delete group (memories are kept)"
             onClick={onDelete}
-            className="rounded-sm p-0.5 text-foreground/50 hover:bg-background/30 hover:text-foreground"
+            className="flex size-11 items-center justify-center rounded-sm text-foreground/50 hover:bg-background/30 hover:text-foreground sm:size-auto sm:p-0.5"
           >
             <X className="size-3" />
           </button>
@@ -461,7 +482,7 @@ function MemoryNote({
                 aria-label={group ? `Remove ${label} from ${title}` : `Remove ${label} for good`}
                 title={group ? `Back to ${orbitName}` : "Remove this memory"}
                 onClick={() => onRemove(memory)}
-                className="rounded-sm p-0.5 text-foreground/40 hover:bg-background/30 hover:text-foreground"
+                className="flex size-11 shrink-0 items-center justify-center rounded-sm text-foreground/40 hover:bg-background/30 hover:text-foreground sm:size-auto sm:p-0.5"
               >
                 <X className="size-3" />
               </button>
@@ -499,6 +520,13 @@ function MemoryPage({
   const [line, setLine] = useState(memory.line);
   const [notes, setNotes] = useState(memory.notes);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const lineRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = lineRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [line]);
   const latest = useRef({ line, notes });
   latest.current = { line, notes };
   const saved = useRef({ line: memory.line, notes: memory.notes });
@@ -532,8 +560,8 @@ function MemoryPage({
 
   if (masked)
     return (
-      <div className="px-8 py-12 sm:px-14">
-        <SheetTitle className="font-display text-4xl tracking-tight">
+      <div className="px-4 py-8 sm:px-14 sm:py-12">
+        <SheetTitle className="pr-10 font-display text-3xl tracking-tight break-words sm:text-4xl">
           {show(memory.line)}
         </SheetTitle>
         <p className="mt-8 text-sm whitespace-pre-wrap text-muted-foreground">
@@ -543,15 +571,23 @@ function MemoryPage({
     );
 
   return (
-    <div className="flex min-h-full flex-col px-8 py-12 sm:px-14">
+    <div className="flex min-h-full flex-col px-4 py-8 sm:px-14 sm:py-12">
       <SheetTitle className="sr-only">{line || "Memory"}</SheetTitle>
-      <input
+      <textarea
+        ref={lineRef}
         aria-label="Memory"
         value={line}
-        onChange={(event) => setLine(event.target.value)}
+        rows={2}
+        onChange={(event) => setLine(event.target.value.replace(/\n/g, " "))}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
         onBlur={flush}
         placeholder="A vivid memory"
-        className="w-full border-0 bg-transparent font-display text-4xl tracking-tight outline-hidden placeholder:text-muted-foreground/60"
+        className="min-h-16 w-full min-w-0 shrink-0 resize-none border-0 bg-transparent pr-12 font-display text-3xl leading-tight tracking-tight outline-hidden placeholder:text-muted-foreground/60 sm:min-h-20 sm:text-4xl"
       />
       <textarea
         aria-label="Notes"

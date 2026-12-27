@@ -44,14 +44,14 @@ function NotesBody() {
   const doc = useQuery(notesDocQuery());
   if (doc.isPending)
     return (
-      <div className="p-12">
+      <div className="p-4 sm:p-12">
         <SheetTitle>Notes</SheetTitle>
         <p className="mt-6 text-sm text-muted-foreground">Loading notes…</p>
       </div>
     );
   if (doc.error)
     return (
-      <div className="p-12">
+      <div className="p-4 sm:p-12">
         <SheetTitle>Notes</SheetTitle>
         <p className="mt-6 text-sm text-danger">{doc.error.message}</p>
       </div>
@@ -145,7 +145,7 @@ function FormatBar({ editor, className }: { editor: Editor; className?: string }
       role="toolbar"
       aria-label="Notes formatting"
       className={cn(
-        "flex items-center gap-0.5 rounded-md border border-border/70 bg-background/95 px-1 py-0.5 shadow-sm backdrop-blur-sm",
+        "flex max-w-full flex-wrap items-center gap-0.5 rounded-md border border-border/70 bg-background/95 px-1 py-0.5 shadow-sm backdrop-blur-sm",
         className,
       )}
     >
@@ -168,7 +168,7 @@ function FormatBar({ editor, className }: { editor: Editor; className?: string }
         title="Yellow highlight"
         onMouseDown={keepSelection}
         onClick={() => highlightSelection(editor, "yellow")}
-        className="size-3.5 rounded-full bg-hl-yellow ring-1 ring-black/5 hover:scale-110"
+        className="size-8 rounded-full bg-hl-yellow ring-1 ring-black/5 hover:scale-110 sm:size-3.5"
       />
       <button
         type="button"
@@ -176,7 +176,7 @@ function FormatBar({ editor, className }: { editor: Editor; className?: string }
         title="Pink highlight"
         onMouseDown={keepSelection}
         onClick={() => highlightSelection(editor, "pink")}
-        className="mr-1 size-3.5 rounded-full bg-hl-pink ring-1 ring-black/5 hover:scale-110"
+        className="mr-1 size-8 rounded-full bg-hl-pink ring-1 ring-black/5 hover:scale-110 sm:size-3.5"
       />
       <span className="mx-0.5 h-4 w-px bg-border" />
       <BarButton
@@ -213,7 +213,7 @@ function BarButton({
       onMouseDown={onMouseDown}
       onClick={onClick}
       className={cn(
-        "flex h-7 items-center gap-1 rounded px-1.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground",
+        "flex h-11 items-center gap-1 rounded px-2 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground sm:h-7 sm:px-1.5",
         active && "bg-accent text-foreground",
       )}
     >
@@ -257,15 +257,15 @@ function NotesEditor({ initial }: { initial: unknown }) {
   // Private view off must restore this draft, not reopen an older saved document.
   if (redact.on)
     return (
-      <div className="p-12">
+      <div className="p-4 sm:p-12">
         <SheetTitle>Notes</SheetTitle>
         <p className="mt-6 text-sm text-muted-foreground">Notes are hidden in Private view.</p>
       </div>
     );
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-8 pt-12 pb-10 sm:px-14">
-      <div className="mb-8 flex items-center gap-3">
-        <SheetTitle className="font-display text-4xl tracking-tight">Notes</SheetTitle>
+    <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 pt-8 pb-10 sm:px-14 sm:pt-12">
+      <div className="mb-8 flex flex-wrap items-center gap-3 pr-10">
+        <SheetTitle className="font-display text-3xl tracking-tight sm:text-4xl">Notes</SheetTitle>
         {editor && <FormatBar editor={editor} />}
         <span aria-live="polite" className="ml-auto text-xs text-muted-foreground">
           {status === "saving" ? "Saving…" : status === "saved" ? "Saved" : ""}

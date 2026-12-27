@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -115,6 +116,13 @@ function PersonPage({ person }: { person: Person }) {
   const [name, setName] = useState(person.name);
   const [notes, setNotes] = useState(person.notes);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const nameRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = nameRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [name]);
   const saved = useRef({ name: person.name, notes: person.notes });
   const latest = useRef({ name, notes });
   latest.current = { name, notes };
@@ -150,8 +158,8 @@ function PersonPage({ person }: { person: Person }) {
 
   if (redact.on)
     return (
-      <div className="px-8 py-12 sm:px-14">
-        <SheetTitle className="font-display text-4xl tracking-tight">
+      <div className="px-4 py-8 sm:px-14 sm:py-12">
+        <SheetTitle className="pr-10 font-display text-3xl tracking-tight break-words sm:text-4xl">
           {redact.name(person.id, person.name)}
         </SheetTitle>
         <PersonThoughts id={person.id} />
@@ -162,18 +170,26 @@ function PersonPage({ person }: { person: Person }) {
     );
 
   return (
-    <div className="flex min-h-full flex-col px-8 py-12 sm:px-14">
+    <div className="flex min-h-full flex-col px-4 py-8 sm:px-14 sm:py-12">
       <SheetTitle className="sr-only">{person.name}</SheetTitle>
-      <input
+      <textarea
+        ref={nameRef}
         aria-label="Name"
         value={name}
         maxLength={200}
+        rows={2}
         autoComplete="off"
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => setName(e.target.value.replace(/\n/g, " "))}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
         onBlur={() => {
           if (!name.trim()) setName(saved.current.name);
         }}
-        className="w-full border-0 bg-transparent font-display text-4xl tracking-tight outline-hidden placeholder:text-muted-foreground/60"
+        className="min-h-16 w-full min-w-0 shrink-0 resize-none border-0 bg-transparent pr-12 font-display text-3xl leading-tight tracking-tight outline-hidden placeholder:text-muted-foreground/60 sm:min-h-20 sm:text-4xl"
         placeholder="Name"
       />
       <PersonThoughts id={person.id} />

@@ -24,7 +24,7 @@ export function CardFilter({
           aria-label={label}
           title="Choose cards to show"
           className={cn(
-            "flex size-7 shrink-0 items-center justify-center rounded-sm hover:bg-accent",
+            "flex size-11 shrink-0 items-center justify-center rounded-sm hover:bg-accent sm:size-7",
             active ? "text-primary" : "text-muted-foreground",
           )}
         >
