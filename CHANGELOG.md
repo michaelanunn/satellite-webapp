@@ -11,7 +11,8 @@ Version 0.0.3 will have
 - 3D visualization of memories on the Imagery page
 - Improvement on aesthetics for the rings on the economics page, improve aesthetics of stackable slime projects
 - Track tangible cashflow / impact associated with projects on the economics page
-
+- On quantified self page, default view should be day instead of week.
+- Rings are broken
 Bugs found
 - 12/25 the economics rings should have November-December in the first quadrant
 - 12/25 the landing page should be intractable with moving around the spheres. And the demo should be seeded with more growtopian characters
