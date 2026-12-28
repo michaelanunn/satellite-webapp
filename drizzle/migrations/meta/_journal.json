@@ -57,6 +57,13 @@
       "when": 1797743133054,
       "tag": "0007_thoughts_quotes_notes_filters",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798380000000,
+      "tag": "0008_longer_text_inputs",
+      "breakpoints": true
     }
   ]
 }

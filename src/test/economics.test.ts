@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   addMonths,
   clampYear,
+  cleanMonthValue,
+  cleanYearNote,
   lifeEndYear,
   monthMoney,
+  monthSlot,
+  monthTurns,
   nextLayer,
-  slimeForMonth,
+  spansForMonth,
   visibleYears,
   yearTotals,
   type EconomyEntry,
@@ -70,10 +74,10 @@ describe("economics", () => {
     expect(yearTotals(entries, 2026).net).toBe(1000);
   });
 
-  it("stacks later project slime on overlapping months and leaves December at floor level", () => {
-    expect(slimeForMonth(spans, "2026-04").map((span) => span.goal_id)).toEqual(["g1"]);
-    expect(slimeForMonth(spans, "2026-05").map((span) => span.goal_id)).toEqual(["g1", "g2"]);
-    expect(slimeForMonth(spans, "2026-12").map((span) => span.goal_id)).toEqual(["g2"]);
+  it("stacks later project spans on overlapping months and leaves December at floor level", () => {
+    expect(spansForMonth(spans, "2026-04").map((span) => span.goal_id)).toEqual(["g1"]);
+    expect(spansForMonth(spans, "2026-05").map((span) => span.goal_id)).toEqual(["g1", "g2"]);
+    expect(spansForMonth(spans, "2026-12").map((span) => span.goal_id)).toEqual(["g2"]);
     expect(nextLayer(spans)).toBe(2);
   });
 
@@ -81,10 +85,26 @@ describe("economics", () => {
     expect(addMonths("2026-12", 1)).toBe("2027-01");
   });
 
+  it("places November and December in the first quadrant of the year ring", () => {
+    expect(monthSlot(9)).toBe(0);
+    expect(monthSlot(10)).toBe(1);
+    expect(monthSlot(11)).toBe(2);
+    expect(monthTurns(10).start).toBeGreaterThanOrEqual(0);
+    expect(monthTurns(11).end).toBeLessThanOrEqual(0.25);
+  });
+
   it("caps a life at 90 years from the chosen first year", () => {
     expect(lifeEndYear(2000)).toBe(2089);
     expect(clampYear(1990, 2000)).toBe(2000);
     expect(clampYear(2100, 2000)).toBe(2089);
     expect(visibleYears(2000, 2000, 1)).toEqual([2000, 2001]);
+  });
+
+  it("keeps year-note line breaks", () => {
+    expect(cleanYearNote("earned\r\nspent")).toBe("earned\nspent");
+  });
+
+  it("keeps a month value on one line", () => {
+    expect(cleanMonthValue("  studio  worth  ")).toBe("studio worth");
   });
 });

@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TAG_MAX } from "@/lib/core/limits";
 import { normalizeTag } from "@/lib/core/types";
 import { useRedact } from "@/hooks/use-redact";
 
@@ -73,6 +74,7 @@ export function TagInput({
         <input
           id={id}
           value={draft}
+          maxLength={TAG_MAX}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={() => draft.trim() && add(draft)}

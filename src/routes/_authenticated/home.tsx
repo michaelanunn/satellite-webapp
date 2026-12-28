@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { addQuote, removeQuote } from "@/lib/api/quotes";
 import { addThought } from "@/lib/api/thoughts";
 import { openLoops, QUOTE_AUTHOR_MAX, QUOTE_MAX, THOUGHT_MAX } from "@/lib/core/home";
+import { PERSON_NAME_MAX } from "@/lib/core/limits";
 import { personOfDay } from "@/lib/core/world";
 import { allPeopleQuery, quotesQuery, thoughtsQuery } from "@/lib/queries";
 
@@ -191,6 +192,7 @@ function AddThought({ people }: { people: { id: string; name: string }[] }) {
               autoFocus
               aria-label="Search a name"
               placeholder="Search a name"
+              maxLength={PERSON_NAME_MAX}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground/60"

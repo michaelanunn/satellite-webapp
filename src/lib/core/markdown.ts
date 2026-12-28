@@ -1,3 +1,4 @@
+import { NEXT_ACTION_MAX, PERSON_CITY_MAX, PERSON_HANDLE_MAX, PERSON_NAME_MAX } from "./limits";
 import {
   clampEnergy,
   formatEnergy,
@@ -130,7 +131,7 @@ export function parseCardsMarkdown(md: string): ParsedMarkdown {
     if (h2) {
       flushCard();
       card = {
-        name: (h2[1] ?? "").slice(0, 200),
+        name: (h2[1] ?? "").slice(0, PERSON_NAME_MAX),
         handle: "",
         city: "",
         lane: "social",
@@ -180,8 +181,8 @@ export function parseCardsMarkdown(md: string): ParsedMarkdown {
       if (!m) continue;
       const key = m[1] ?? "";
       const value = (m[2] ?? "").trim();
-      if (key === "handle") card.handle = value.slice(0, 200);
-      else if (key === "city") card.city = value.slice(0, 200);
+      if (key === "handle") card.handle = value.slice(0, PERSON_HANDLE_MAX);
+      else if (key === "city") card.city = value.slice(0, PERSON_CITY_MAX);
       else if (key === "tags") card.tags = splitList(value);
       else if (key === "fired_count") card.fired_count = toCount(value);
       else if (key === "rehire_count") card.rehire_count = toCount(value);
@@ -205,7 +206,7 @@ export function parseCardsMarkdown(md: string): ParsedMarkdown {
       if (m) {
         const value = (m[2] ?? "").trim();
         if (m[1] === "friction") entry.friction_tags = splitList(value);
-        else entry.next_action = value.slice(0, 2000);
+        else entry.next_action = value.slice(0, NEXT_ACTION_MAX);
         continue;
       }
       mode = "notes";

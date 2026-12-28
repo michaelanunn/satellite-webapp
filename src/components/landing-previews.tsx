@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Circle, GripVertical, Maximize, Minus, Paintbrush, Plus } from "lucide-react";
 import { BrandMark } from "@/components/brand";
-import { MONTH_LABELS } from "@/lib/core/economics";
+import { MONTH_LABELS, monthTurns } from "@/lib/core/economics";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -51,15 +51,17 @@ export function AppFrame({
   children,
   className,
   bleed,
+  interactive,
 }: {
   active: (typeof TABS)[number];
   children: ReactNode;
   className?: string;
   bleed?: boolean;
+  interactive?: boolean;
 }) {
   return (
     <div
-      aria-hidden="true"
+      aria-hidden={interactive ? undefined : true}
       className={cn(
         "landing-frame overflow-hidden rounded-2xl border border-white/10 bg-background shadow-[0_40px_120px_-48px_oklch(0_0_0_/_90%)]",
         className,
@@ -100,7 +102,7 @@ export function RelationshipsPreview() {
         <Note
           color="bg-note-3"
           title="Shopkeepers"
-          names={["Crazy Jim", "Sales-Man", "Locke The Salesman"]}
+          names={["Crazy Jim", "Sales-Man", "Locke The Salesman", "Growtopia Guide"]}
         />
         <Note
           color="bg-note-1"
@@ -112,6 +114,18 @@ export function RelationshipsPreview() {
           color="bg-note-2"
           title="Makers"
           names={["Seth", "Hamumu", "Growganoth"]}
+        />
+        <Note
+          className="hidden sm:block"
+          color="bg-note-5"
+          title="Festival"
+          names={["Father Winter", "Cottontail", "Leprechaun", "Vampire"]}
+        />
+        <Note
+          className="hidden md:block"
+          color="bg-note-4"
+          title="Worksites"
+          names={["Cook", "Fishmonger", "Old Timer", "Startopia"]}
         />
       </div>
     </AppFrame>
@@ -142,11 +156,175 @@ function Note({
   );
 }
 
+type DemoCluster = {
+  id: string;
+  label: string;
+  tone: string;
+  x: number;
+  y: number;
+  size: number;
+  ring?: boolean;
+  icon?: string;
+};
+
+type DemoPerson = {
+  id: string;
+  name: string;
+  color: string;
+  x: number;
+  y: number;
+};
+
+const DEMO_CLUSTERS: DemoCluster[] = [
+  {
+    id: "builder",
+    label: "Builder (Classic)",
+    tone: "bg-transparent",
+    x: 16,
+    y: 24,
+    size: 14,
+    ring: true,
+    icon: "🧱",
+  },
+  { id: "shop", label: "Shopkeepers", tone: "bg-note-2/40", x: 42, y: 22, size: 18 },
+  { id: "carnival", label: "Carnival", tone: "bg-note-1/40", x: 70, y: 22, size: 17 },
+  {
+    id: "land",
+    label: "This Land Is My Land",
+    tone: "bg-transparent",
+    x: 16,
+    y: 70,
+    size: 14,
+    ring: true,
+    icon: "🔒",
+  },
+  {
+    id: "expert",
+    label: "Expert Builder",
+    tone: "bg-transparent",
+    x: 40,
+    y: 72,
+    size: 14,
+    ring: true,
+    icon: "🏗️",
+  },
+  { id: "makers", label: "Makers", tone: "bg-note-8/50", x: 66, y: 70, size: 17 },
+  { id: "festival", label: "Festival", tone: "bg-note-5/40", x: 86, y: 46, size: 16 },
+  { id: "work", label: "Worksites", tone: "bg-note-4/40", x: 28, y: 46, size: 16 },
+];
+
+const DEMO_PEOPLE: DemoPerson[] = [
+  { id: "crazy-jim", name: "Crazy Jim", color: "bg-blob-2", x: 36, y: 18 },
+  { id: "sales-man", name: "Sales-Man", color: "bg-blob-2", x: 46, y: 16 },
+  { id: "locke", name: "Locke", color: "bg-blob-8", x: 40, y: 28 },
+  { id: "guide", name: "Growtopia Guide", color: "bg-blob-14", x: 50, y: 26 },
+  { id: "ringmaster", name: "Ringmaster", color: "bg-blob-1", x: 70, y: 20 },
+  { id: "shockinator", name: "Shockinator", color: "bg-blob-1", x: 74, y: 23 },
+  { id: "jimmy", name: "Jimmy Snow", color: "bg-blob-7", x: 74, y: 30 },
+  { id: "seth", name: "Seth", color: "bg-blob-8", x: 64, y: 68 },
+  { id: "hamumu", name: "Hamumu", color: "bg-blob-2", x: 68, y: 71 },
+  { id: "growganoth", name: "Growganoth", color: "bg-blob-14", x: 65, y: 74 },
+  { id: "winter", name: "Father Winter", color: "bg-blob-8", x: 84, y: 42 },
+  { id: "cottontail", name: "Cottontail", color: "bg-blob-7", x: 90, y: 50 },
+  { id: "leprechaun", name: "Leprechaun", color: "bg-blob-3", x: 82, y: 54 },
+  { id: "vampire", name: "Vampire", color: "bg-blob-13", x: 88, y: 38 },
+  { id: "ghost", name: "Ghost", color: "bg-blob-6", x: 92, y: 46 },
+  { id: "cook", name: "Cook", color: "bg-blob-5", x: 24, y: 44 },
+  { id: "fishmonger", name: "Fishmonger", color: "bg-blob-2", x: 32, y: 42 },
+  { id: "tackle", name: "Tackle", color: "bg-blob-8", x: 22, y: 52 },
+  { id: "old-timer", name: "Old Timer", color: "bg-blob-0", x: 30, y: 52 },
+  { id: "geiger", name: "Geiger", color: "bg-blob-12", x: 26, y: 48 },
+  { id: "startopia", name: "Startopia", color: "bg-blob-16", x: 34, y: 48 },
+];
+
 export function WorldPreview({ tall }: { tall?: boolean }) {
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    kind: "person" | "cluster";
+    id: string;
+    dx: number;
+    dy: number;
+  } | null>(null);
+  const [clusters, setClusters] = useState(DEMO_CLUSTERS);
+  const [people, setPeople] = useState(DEMO_PEOPLE);
+
+  const point = (event: { clientX: number; clientY: number }) => {
+    const box = canvasRef.current?.getBoundingClientRect();
+    if (!box || box.width === 0 || box.height === 0) return { x: 0, y: 0 };
+    return {
+      x: ((event.clientX - box.left) / box.width) * 100,
+      y: ((event.clientY - box.top) / box.height) * 100,
+    };
+  };
+
+  const startDrag = (
+    kind: "person" | "cluster",
+    id: string,
+    x: number,
+    y: number,
+    event: PointerEvent<HTMLElement>,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const at = point(event);
+    drag.current = { kind, id, dx: at.x - x, dy: at.y - y };
+  };
+
+  const moveDrag = (event: PointerEvent<HTMLElement>) => {
+    const current = drag.current;
+    if (!current) return;
+    const at = point(event);
+    const x = Math.max(4, Math.min(96, at.x - current.dx));
+    const y = Math.max(8, Math.min(92, at.y - current.dy));
+    if (current.kind === "person") {
+      setPeople((rows) => rows.map((row) => (row.id === current.id ? { ...row, x, y } : row)));
+    } else {
+      setClusters((rows) => rows.map((row) => (row.id === current.id ? { ...row, x, y } : row)));
+    }
+  };
+
+  const endDrag = () => {
+    drag.current = null;
+  };
+
+  useEffect(() => {
+    const move = (event: globalThis.PointerEvent) => {
+      const current = drag.current;
+      const box = canvasRef.current?.getBoundingClientRect();
+      if (!current || !box) return;
+      const at = {
+        x: ((event.clientX - box.left) / box.width) * 100,
+        y: ((event.clientY - box.top) / box.height) * 100,
+      };
+      const x = Math.max(4, Math.min(96, at.x - current.dx));
+      const y = Math.max(8, Math.min(92, at.y - current.dy));
+      if (current.kind === "person") {
+        setPeople((rows) => rows.map((row) => (row.id === current.id ? { ...row, x, y } : row)));
+      } else {
+        setClusters((rows) => rows.map((row) => (row.id === current.id ? { ...row, x, y } : row)));
+      }
+    };
+    const up = () => {
+      drag.current = null;
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, []);
+
   return (
-    <AppFrame active="World" bleed>
+    <AppFrame active="World" bleed interactive>
       <div
-        className={cn("relative overflow-hidden bg-background", tall ? "h-[34rem]" : "h-[28rem]")}
+        className={cn(
+          "relative overflow-hidden bg-background touch-none",
+          tall ? "h-[28rem] sm:h-[34rem]" : "h-[24rem] sm:h-[28rem]",
+        )}
       >
         <div className="absolute top-3 left-3 z-10 flex items-center gap-1 rounded-md bg-background/80 p-1.5 backdrop-blur-sm">
           <Tool>
@@ -166,61 +344,46 @@ export function WorldPreview({ tall }: { tall?: boolean }) {
             <Circle className="size-3.5" />
           </Tool>
         </div>
-        <div className="absolute inset-0 origin-top scale-[0.62] sm:scale-90 lg:scale-100">
-          <WorldCluster
-            className="top-[16%] left-[6%]"
-            label="Builder (Classic)"
-            tone="bg-transparent"
-            ring
-            icon="🧱"
-            people={[]}
-          />
-          <WorldCluster
-            className="top-[10%] left-[36%]"
-            label="Shopkeepers"
-            tone="bg-note-2/40"
-            people={[
-              { name: "Crazy Jim", color: "bg-blob-2", x: 42, y: 44 },
-              { name: "Sales-Man", color: "bg-blob-2", x: 104, y: 38 },
-              { name: "Locke", color: "bg-blob-8", x: 72, y: 98 },
-            ]}
-          />
-          <WorldCluster
-            className="top-[14%] right-[6%]"
-            label="Carnival"
-            tone="bg-note-1/40"
-            people={[
-              { name: "Ringmaster", color: "bg-blob-1", x: 46, y: 42 },
-              { name: "Shockinator", color: "bg-blob-1", x: 112, y: 50 },
-              { name: "Jimmy Snow", color: "bg-blob-7", x: 70, y: 104 },
-            ]}
-          />
-          <WorldCluster
-            className="bottom-[8%] left-[10%]"
-            label="This Land Is My Land"
-            tone="bg-transparent"
-            ring
-            icon="🔒"
-            people={[]}
-          />
-          <WorldCluster
-            className="bottom-[6%] left-[40%]"
-            label="Expert Builder"
-            tone="bg-transparent"
-            ring
-            icon="🏗️"
-            people={[]}
-          />
-          <WorldCluster
-            className="right-[8%] bottom-[8%]"
-            label="Makers"
-            tone="bg-note-8/50"
-            people={[
-              { name: "Seth", color: "bg-blob-8", x: 44, y: 46 },
-              { name: "Hamumu", color: "bg-blob-2", x: 108, y: 40 },
-              { name: "Growganoth", color: "bg-blob-14", x: 74, y: 100 },
-            ]}
-          />
+        <p className="absolute top-3 right-3 z-10 rounded-md bg-background/80 px-2 py-1 font-mono text-[10px] tracking-wide text-muted-foreground uppercase backdrop-blur-sm">
+          Drag the spheres
+        </p>
+        <div
+          ref={canvasRef}
+          className="absolute inset-0"
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          {clusters.map((cluster) => (
+            <WorldCluster
+              key={cluster.id}
+              cluster={cluster}
+              onPointerDown={(event) =>
+                startDrag("cluster", cluster.id, cluster.x, cluster.y, event)
+              }
+            />
+          ))}
+          {people.map((person, index) => (
+            <button
+              key={person.id}
+              type="button"
+              aria-label={`Move ${person.name}`}
+              className="absolute z-20 flex w-16 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none flex-col items-center active:cursor-grabbing"
+              style={{ left: `${person.x}%`, top: `${person.y}%` }}
+              onPointerDown={(event) => startDrag("person", person.id, person.x, person.y, event)}
+            >
+              <span
+                className={cn(
+                  "animate-drift size-7 rounded-full shadow-card sm:size-8",
+                  person.color,
+                )}
+                style={{ animationDelay: `${index * 0.25}s` }}
+              />
+              <span className="mt-1 text-[10px] whitespace-nowrap text-foreground/80 sm:text-[11px]">
+                {person.name}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
     </AppFrame>
@@ -236,59 +399,38 @@ function Tool({ children }: { children: ReactNode }) {
 }
 
 function WorldCluster({
-  className,
-  label,
-  tone,
-  people,
-  ring,
-  icon,
+  cluster,
+  onPointerDown,
 }: {
-  className: string;
-  label: string;
-  tone: string;
-  people: { name: string; color: string; x: number; y: number }[];
-  ring?: boolean;
-  icon?: string;
+  cluster: DemoCluster;
+  onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
 }) {
-  const size = people.length > 0 ? 156 : 136;
   return (
-    <div className={cn("absolute", className)} style={{ width: size }}>
+    <button
+      type="button"
+      aria-label={`Move ${cluster.label}`}
+      className="absolute z-10 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none active:cursor-grabbing"
+      style={{ left: `${cluster.x}%`, top: `${cluster.y}%`, width: `${cluster.size}%` }}
+      onPointerDown={onPointerDown}
+    >
       <p className="mb-1 text-center font-mono text-[10px] leading-tight tracking-wide whitespace-nowrap text-muted-foreground uppercase">
-        {label}
+        {cluster.label}
       </p>
-      <div className="relative" style={{ width: size, height: size }}>
-        <div className={cn("absolute inset-0 rounded-full", tone)} />
-        {ring && (
+      <div className="relative aspect-square w-full">
+        <div className={cn("absolute inset-0 rounded-full", cluster.tone)} />
+        {cluster.ring && (
           <div
             className="world-ring-1 pointer-events-none absolute rounded-full"
             style={{ inset: -7 }}
           />
         )}
-        {icon && (
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-3xl">
-            {icon}
+        {cluster.icon && (
+          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl">
+            {cluster.icon}
           </span>
         )}
-        {people.map((person, index) => (
-          <span
-            key={person.name}
-            className="absolute size-0"
-            style={{ left: person.x, top: person.y }}
-          >
-            <span
-              className={cn(
-                "animate-drift absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-card",
-                person.color,
-              )}
-              style={{ animationDelay: `${index * 0.4}s` }}
-            />
-            <span className="absolute top-4 left-0 -translate-x-1/2 text-[11px] whitespace-nowrap text-foreground/80">
-              {person.name}
-            </span>
-          </span>
-        ))}
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -351,7 +493,12 @@ export function EconomicsPreview() {
               "Expert Builder (Classic)",
             ]}
           />
-          <SideNote title="People" count={9} items={["Shopkeepers", "Carnival", "Makers"]} groups />
+          <SideNote
+            title="People"
+            count={21}
+            items={["Shopkeepers", "Carnival", "Makers", "Festival", "Worksites"]}
+            groups
+          />
         </aside>
         <div className="absolute inset-y-0 right-14 left-0 flex flex-col items-center justify-center sm:left-56">
           <div className="w-full max-w-[40rem]">
@@ -484,43 +631,32 @@ function PreviewRing({ year, dim }: { year: number; dim?: boolean }) {
 }
 
 export function QuantifiedPreview() {
-  const days = [
-    { d: "21", food: "Oats", sleep: "7.5h" },
-    { d: "22", food: "Soup", sleep: "8h" },
-    { d: "23", food: "Rice", sleep: "6.5h" },
-    { d: "24", food: "Eggs", sleep: "7h" },
-    { d: "25", food: "Bread", sleep: "8h" },
-    { d: "26", food: "—", sleep: "" },
-    { d: "27", food: "—", sleep: "" },
-  ];
   return (
     <AppFrame active="Quantified Self">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex rounded-md border border-border p-0.5 text-sm">
-          <span className="rounded-sm bg-accent px-3 py-1 font-medium">Week</span>
-          <span className="px-3 py-1 text-muted-foreground">Day</span>
+          <span className="px-3 py-1 text-muted-foreground">Week</span>
+          <span className="rounded-sm bg-accent px-3 py-1 font-medium">Day</span>
         </div>
-        <p className="font-mono text-xs text-muted-foreground">21-27 December '26</p>
+        <p className="font-mono text-xs text-muted-foreground">27 December '26</p>
       </div>
-      <div className="grid grid-cols-7 overflow-hidden rounded-xl border border-border">
-        {days.map((day, index) => (
-          <div
-            key={day.d}
-            className={cn(
-              "min-h-36 border-l border-border px-2 py-3 first:border-l-0",
-              index === 4 && "bg-accent/30",
-            )}
-          >
-            <p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index]}
-            </p>
-            <p className="font-display text-2xl leading-none">{day.d}</p>
-            {day.sleep && (
-              <p className="mt-3 font-mono text-[11px] text-muted-foreground">{day.sleep}</p>
-            )}
-            <p className="mt-1 truncate text-xs text-muted-foreground">{day.food}</p>
-          </div>
-        ))}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="font-display text-xl tracking-tight">Food eaten</p>
+          <p className="mt-2 text-sm text-muted-foreground">Oats, soup, bread</p>
+        </div>
+        <div>
+          <p className="font-display text-xl tracking-tight">Significant actions</p>
+          <p className="mt-2 text-sm text-muted-foreground">Walked the midway</p>
+        </div>
+        <div>
+          <p className="font-display text-xl tracking-tight">Milestones</p>
+          <p className="mt-2 text-sm text-muted-foreground">Logged the day</p>
+        </div>
+        <div>
+          <p className="font-display text-xl tracking-tight">Habits</p>
+          <p className="mt-2 text-sm text-muted-foreground">11:00 pm – 7:00 am · steady mood</p>
+        </div>
       </div>
     </AppFrame>
   );
@@ -599,9 +735,4 @@ function ringBand(
     `A ${rxIn} ${ryIn} 0 1 0 ${cx} ${cy + ryIn}`,
     `A ${rxIn} ${ryIn} 0 1 0 ${cx} ${cy - ryIn}`,
   ].join(" ");
-}
-
-function monthTurns(index: number) {
-  const slot = (index + 6) % 12;
-  return { mid: slot / 12 + 1 / 24 };
 }

@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { logDebrief } from "@/lib/api/interactions";
 import { createPerson } from "@/lib/api/people";
+import { PERSON_NAME_MAX } from "@/lib/core/limits";
 import { DUPLICATE_SCORE, type PersonInput, type PersonMatch } from "@/lib/core/types";
 import { frictionProblem } from "@/lib/core/world";
 import { peopleSearchQuery, personLogQuery } from "@/lib/queries";
@@ -197,7 +198,7 @@ function DebriefPage() {
                   aria-controls="debrief-person-list"
                   aria-autocomplete="list"
                   value={text}
-                  maxLength={200}
+                  maxLength={PERSON_NAME_MAX}
                   placeholder="Start typing a name"
                   onChange={(e) => {
                     setText(e.target.value);

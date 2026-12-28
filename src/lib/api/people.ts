@@ -1,3 +1,4 @@
+import { PERSON_CITY_MAX, PERSON_HANDLE_MAX, PERSON_NAME_MAX, SEARCH_MAX } from "@/lib/core/limits";
 import {
   ATTENTION_STATUSES,
   PERSON_NOTES_MAX,
@@ -49,9 +50,9 @@ function toPerson(r: PersonRow): Person {
 
 function cleanInput(input: PersonInput) {
   return {
-    name: input.name.trim().slice(0, 200),
-    handle: input.handle.trim().slice(0, 200),
-    city: input.city.trim().slice(0, 200),
+    name: input.name.trim().slice(0, PERSON_NAME_MAX),
+    handle: input.handle.trim().slice(0, PERSON_HANDLE_MAX),
+    city: input.city.trim().slice(0, PERSON_CITY_MAX),
     lane: input.lane,
     status: input.status,
     tags: normalizeTags(input.tags),
@@ -72,7 +73,7 @@ export function sanitizeSearch(q: string): string {
     .replace(/[^\p{L}\p{N} _@.'-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 80);
+    .slice(0, SEARCH_MAX);
 }
 
 export async function listPeople(
@@ -145,12 +146,12 @@ export async function updatePerson(
 ): Promise<Person> {
   const row: Database["public"]["Tables"]["people"]["Update"] = {};
   if (patch.name !== undefined) {
-    const name = patch.name.trim().slice(0, 200);
+    const name = patch.name.trim().slice(0, PERSON_NAME_MAX);
     if (!name) throw new Error("A card needs a name.");
     row.name = name;
   }
-  if (patch.handle !== undefined) row.handle = patch.handle.trim().slice(0, 200);
-  if (patch.city !== undefined) row.city = patch.city.trim().slice(0, 200);
+  if (patch.handle !== undefined) row.handle = patch.handle.trim().slice(0, PERSON_HANDLE_MAX);
+  if (patch.city !== undefined) row.city = patch.city.trim().slice(0, PERSON_CITY_MAX);
   if (patch.lane !== undefined) row.lane = patch.lane;
   if (patch.status !== undefined) row.status = patch.status;
   if (patch.tags !== undefined) row.tags = normalizeTags(patch.tags);

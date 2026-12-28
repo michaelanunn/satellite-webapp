@@ -6,10 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Segmented } from "@/components/segmented";
 import { TagInput } from "@/components/tag-input";
+import { NEXT_ACTION_MAX } from "@/lib/core/limits";
 import {
   ENERGY_VALUES,
   KINDS,
   KIND_LABELS,
+  PERSON_NOTES_MAX,
   SUGGESTED_FRICTION_TAGS,
   formatEnergy,
   type Kind,
@@ -74,6 +76,7 @@ export function EntryFields({ idPrefix, value, onChange }: Props) {
         <Input
           id={`${idPrefix}-next`}
           value={value.next_action}
+          maxLength={NEXT_ACTION_MAX}
           onChange={(e) => set("next_action", e.target.value)}
           placeholder={
             resolving ? "What you'll say or do to fix it" : "The one good thing to do next"
@@ -127,6 +130,7 @@ export function EntryFields({ idPrefix, value, onChange }: Props) {
         <Textarea
           id={`${idPrefix}-notes`}
           value={value.raw_notes}
+          maxLength={PERSON_NOTES_MAX}
           onChange={(e) => set("raw_notes", e.target.value)}
           rows={3}
           placeholder="What happened, unedited. Optional."

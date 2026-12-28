@@ -1,5 +1,6 @@
 import type { Json } from "@/integrations/supabase/types";
 import { GROUP_DESCRIPTION_MAX, NOTES_DOC_MAX } from "@/lib/core/home";
+import { GROUP_NAME_MAX } from "@/lib/core/limits";
 import { DEFAULT_SETTINGS, WORLD_RINGS, type Settings } from "@/lib/core/world";
 import { fail, type Db } from "./client";
 
@@ -16,7 +17,7 @@ export async function getSettings(db: Db): Promise<Settings> {
 export async function saveSettings(db: Db, patch: Partial<Settings>): Promise<void> {
   const row: Partial<Settings> = {};
   if (patch.orbit_name !== undefined) {
-    const name = patch.orbit_name.replace(/\s+/g, " ").trim().slice(0, 80);
+    const name = patch.orbit_name.replace(/\s+/g, " ").trim().slice(0, GROUP_NAME_MAX);
     if (!name) throw new Error("That needs a name.");
     row.orbit_name = name;
   }

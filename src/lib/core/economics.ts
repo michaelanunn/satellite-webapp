@@ -1,5 +1,6 @@
 /** Month rings, cash-flow totals, and stacked project spans. No DOM or React here. */
 
+import { ECONOMY_SOURCE_MAX, ECONOMY_YEAR_NOTE_MAX } from "@/lib/core/limits";
 import { isMonth } from "@/lib/core/world";
 
 export const MONTH_LABELS = [
@@ -16,6 +17,19 @@ export const MONTH_LABELS = [
   "November",
   "December",
 ] as const;
+
+/**
+ * Month slot on the year ring. Slot 0 starts at 12 o'clock, so October sits at the
+ * top and November–December occupy the first quadrant (12 to 3).
+ */
+export function monthSlot(monthIndex: number): number {
+  return (monthIndex + 3) % 12;
+}
+
+export function monthTurns(monthIndex: number): { start: number; end: number; mid: number } {
+  const start = monthSlot(monthIndex) / 12;
+  return { start, end: start + 1 / 12, mid: start + 1 / 24 };
+}
 
 export const ECONOMY_KINDS = ["income", "expense"] as const;
 export type EconomyKind = (typeof ECONOMY_KINDS)[number];
@@ -116,8 +130,8 @@ export function spanCovers(span: EconomySpan, month: string): boolean {
   return span.start_month <= month && month <= span.end_month;
 }
 
-/** Later layers sit on top of earlier slime; a month with one project stays at floor level. */
-export function slimeForMonth(spans: readonly EconomySpan[], month: string): EconomySpan[] {
+/** Later layers sit on top of earlier spans; a month with one project stays at floor level. */
+export function spansForMonth(spans: readonly EconomySpan[], month: string): EconomySpan[] {
   return spans.filter((span) => spanCovers(span, month)).sort((a, b) => a.layer - b.layer);
 }
 
@@ -131,7 +145,15 @@ export function cleanAmount(value: number): number {
 }
 
 export function cleanSource(value: string): string {
-  return value.replace(/\s+/g, " ").trim().slice(0, 80);
+  return value.replace(/\s+/g, " ").trim().slice(0, ECONOMY_SOURCE_MAX);
+}
+
+export function cleanYearNote(value: string): string {
+  return value.replace(/\r\n/g, "\n").slice(0, ECONOMY_YEAR_NOTE_MAX);
+}
+
+export function cleanMonthValue(value: string): string {
+  return value.replace(/\s+/g, " ").trim().slice(0, ECONOMY_SOURCE_MAX);
 }
 
 export function formatMoney(amount: number): string {

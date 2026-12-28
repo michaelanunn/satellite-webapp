@@ -6,6 +6,7 @@ import { PersonName } from "@/components/person-panel";
 import { ProjectDateField } from "@/components/project-date-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useRedact } from "@/hooks/use-redact";
+import { GOAL_TITLE_MAX, GROUP_NAME_MAX } from "@/lib/core/limits";
 import type { Person } from "@/lib/core/types";
 import { projectSpanProblem } from "@/lib/core/project-dates";
 import { GOAL_ICON_DEFAULT } from "@/lib/core/world";
@@ -340,6 +341,7 @@ export function ProjectManagement({
                                 </Popover>
                                 <input
                                   aria-label={`Title of ${redact.title(project.title)}`}
+                                  maxLength={GOAL_TITLE_MAX}
                                   value={redact.on ? redact.title(project.title) : project.title}
                                   disabled={redact.on}
                                   onChange={(event) => {
@@ -533,6 +535,7 @@ function GroupName({
   return (
     <input
       aria-label="Group name"
+      maxLength={GROUP_NAME_MAX}
       value={redact.on ? redact.title(name) : value}
       disabled={disabled}
       onChange={(event) => setValue(event.target.value)}
@@ -554,6 +557,7 @@ function NewProjectRow({ disabled, onAdd }: { disabled: boolean; onAdd: (title: 
     <input
       aria-label="Enter project title"
       placeholder="Enter project title…"
+      maxLength={GOAL_TITLE_MAX}
       value={title}
       disabled={disabled}
       onChange={(event) => setTitle(event.target.value)}

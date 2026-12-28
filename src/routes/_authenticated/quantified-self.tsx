@@ -4,14 +4,20 @@ import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useRedact } from "@/hooks/use-redact";
 import { useToday } from "@/hooks/use-today";
 import { cn } from "@/lib/utils";
 import {
+  QUANTIFIED_JOURNAL_MAX,
+  QUANTIFIED_LINE_MAX,
+  cleanJournal,
   cleanLine,
   emptyDay,
   shiftDay,
   shiftWeek,
+  sleepHoursBetween,
+  sleepLabel,
   weekDates,
   type QuantifiedDay,
 } from "@/lib/core/quantified-self";
@@ -29,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/quantified-self")({
       { title: "Quantified Self — Satellite" },
       {
         name: "description",
-        content: "Food, actions, milestones, and daily habits.",
+        content: "Food, actions, milestones, daily habits, and a journal.",
       },
     ],
   }),
@@ -41,7 +47,7 @@ export const Route = createFileRoute("/_authenticated/quantified-self")({
 function QuantifiedSelfPage() {
   const today = useToday();
   const redact = useRedact();
-  const [view, setView] = useState<"week" | "day">("week");
+  const [view, setView] = useState<"week" | "day" | "journal">("day");
   const [date, setDate] = useState(today);
   const [day, setDay] = useState<QuantifiedDay>(() =>
     typeof localStorage === "undefined" ? emptyDay(today) : readQuantifiedDay(today),
@@ -89,6 +95,17 @@ function QuantifiedSelfPage() {
           >
             Day
           </button>
+          <button
+            type="button"
+            aria-pressed={view === "journal"}
+            onClick={() => setView("journal")}
+            className={cn(
+              "rounded-sm px-3 py-1 text-sm",
+              view === "journal" ? "bg-accent font-medium" : "text-muted-foreground",
+            )}
+          >
+            Journal
+          </button>
         </div>
         <div className="flex items-center" role="group" aria-label="Move day">
           <button
@@ -108,7 +125,7 @@ function QuantifiedSelfPage() {
             <ChevronRight className="size-4" />
           </button>
         </div>
-        {view === "day" && (
+        {(view === "day" || view === "journal") && (
           <Input
             type="date"
             aria-label="Day"
@@ -129,6 +146,19 @@ function QuantifiedSelfPage() {
           onOpen={openDay}
           onShift={(delta) => setDate((current) => shiftWeek(current, delta))}
         />
+      ) : view === "journal" ? (
+        <section aria-label="Journal" className="grid gap-3">
+          <h2 className="font-display text-2xl tracking-tight">Journal</h2>
+          <Textarea
+            aria-label="Journal"
+            value={redact.on ? "" : day.journal}
+            disabled={redact.on}
+            maxLength={QUANTIFIED_JOURNAL_MAX}
+            placeholder="Write as much as you want about the day…"
+            onChange={(event) => save({ ...day, journal: cleanJournal(event.target.value) })}
+            className="min-h-[60vh] resize-y text-base leading-7"
+          />
+        </section>
       ) : (
         <div className="grid gap-8 lg:grid-cols-2">
           <LogList
@@ -157,29 +187,52 @@ function QuantifiedSelfPage() {
           />
           <section aria-label="Habits" className="grid gap-3">
             <h2 className="font-display text-2xl tracking-tight">Habits</h2>
-            <label className="grid gap-1 text-sm">
-              Hours slept
-              <Input
-                type="number"
-                min={0}
-                max={24}
-                step={0.5}
-                aria-label="Hours slept"
-                value={day.sleepHours ?? ""}
-                disabled={redact.on}
-                onChange={(event) => {
-                  const raw = event.target.value;
-                  save({
-                    ...day,
-                    sleepHours: raw === "" ? null : Math.max(0, Math.min(24, Number(raw) || 0)),
-                  });
-                }}
-              />
-            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-sm">
+                Went to bed
+                <Input
+                  type="time"
+                  aria-label="Went to bed"
+                  value={redact.on ? "" : day.sleepBed}
+                  disabled={redact.on}
+                  onChange={(event) => {
+                    const sleepBed = event.target.value;
+                    save({
+                      ...day,
+                      sleepBed,
+                      sleepHours: sleepHoursBetween(sleepBed, day.sleepWake),
+                    });
+                  }}
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                Woke up
+                <Input
+                  type="time"
+                  aria-label="Woke up"
+                  value={redact.on ? "" : day.sleepWake}
+                  disabled={redact.on}
+                  onChange={(event) => {
+                    const sleepWake = event.target.value;
+                    save({
+                      ...day,
+                      sleepWake,
+                      sleepHours: sleepHoursBetween(day.sleepBed, sleepWake),
+                    });
+                  }}
+                />
+              </label>
+            </div>
+            {sleepLabel(day) && (
+              <p className="font-mono text-xs text-muted-foreground">
+                {redact.on ? "••" : sleepLabel(day)}
+              </p>
+            )}
             <label className="grid gap-1 text-sm">
               Mood
               <Input
                 aria-label="Mood"
+                maxLength={QUANTIFIED_LINE_MAX}
                 value={redact.on ? redact.text(day.mood) : day.mood}
                 disabled={redact.on}
                 onChange={(event) => save({ ...day, mood: event.target.value })}
@@ -189,6 +242,7 @@ function QuantifiedSelfPage() {
               Appearance
               <Input
                 aria-label="Appearance"
+                maxLength={QUANTIFIED_LINE_MAX}
                 value={redact.on ? redact.text(day.appearance) : day.appearance}
                 disabled={redact.on}
                 onChange={(event) => save({ ...day, appearance: event.target.value })}
@@ -241,50 +295,44 @@ function WeekGlance({
           <ChevronRight className="size-4" />
         </button>
       </div>
-      <div className="overflow-x-auto">
-        <div className="grid min-w-[56rem] grid-cols-7 overflow-hidden rounded-xl border border-border">
-          {week.map((entry, index) => {
-            const iso = days[index] ?? entry.date;
-            const lines = [...entry.food, ...entry.actions, ...entry.milestones].slice(0, 4);
-            const quiet = lines.length === 0 && entry.sleepHours == null && !entry.mood;
-            return (
-              <button
-                key={iso}
-                type="button"
-                onClick={() => onOpen(iso)}
-                aria-label={`${WEEKDAYS[index]} ${iso}`}
-                className={cn(
-                  "flex min-h-64 flex-col gap-3 border-l border-border px-3 py-4 text-left first:border-l-0 hover:bg-accent/40",
-                  iso === today && "bg-accent/30",
-                  iso === selected && "ring-1 ring-inset ring-ring",
-                )}
-              >
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
-                    {WEEKDAYS[index]}
-                  </p>
-                  <p className="mt-1 font-display text-2xl tracking-tight">{iso.slice(8)}</p>
-                </div>
-                {entry.sleepHours != null && (
-                  <p className="font-mono text-[11px] text-muted-foreground">
-                    {entry.sleepHours}h sleep
-                  </p>
-                )}
-                {entry.mood && (
-                  <p className="truncate text-sm text-foreground">{show(entry.mood)}</p>
-                )}
-                <ul className="grid gap-1">
-                  {lines.map((line) => (
-                    <li key={line} className="truncate text-xs text-muted-foreground">
-                      {show(line)}
-                    </li>
-                  ))}
-                </ul>
-                {quiet && <p className="text-xs text-muted-foreground/70">—</p>}
-              </button>
-            );
-          })}
-        </div>
+      <div className="grid gap-2 md:grid-cols-7 md:gap-0 md:overflow-hidden md:rounded-xl md:border md:border-border">
+        {week.map((entry, index) => {
+          const iso = days[index] ?? entry.date;
+          const lines = [...entry.food, ...entry.actions, ...entry.milestones].slice(0, 4);
+          const quiet = lines.length === 0 && !sleepLabel(entry) && !entry.mood;
+          return (
+            <button
+              key={iso}
+              type="button"
+              onClick={() => onOpen(iso)}
+              aria-label={`${WEEKDAYS[index]} ${iso}`}
+              className={cn(
+                "flex min-h-28 flex-col gap-3 rounded-xl border border-border px-3 py-4 text-left hover:bg-accent/40 md:min-h-64 md:rounded-none md:border-0 md:border-l md:first:border-l-0",
+                iso === today && "bg-accent/30",
+                iso === selected && "ring-1 ring-inset ring-ring",
+              )}
+            >
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+                  {WEEKDAYS[index]}
+                </p>
+                <p className="mt-1 font-display text-2xl tracking-tight">{iso.slice(8)}</p>
+              </div>
+              {sleepLabel(entry) && (
+                <p className="font-mono text-[11px] text-muted-foreground">{sleepLabel(entry)}</p>
+              )}
+              {entry.mood && <p className="truncate text-sm text-foreground">{show(entry.mood)}</p>}
+              <ul className="grid gap-1">
+                {lines.map((line) => (
+                  <li key={line} className="truncate text-xs text-muted-foreground">
+                    {show(line)}
+                  </li>
+                ))}
+              </ul>
+              {quiet && <p className="text-xs text-muted-foreground/70">—</p>}
+            </button>
+          );
+        })}
       </div>
     </section>
   );
@@ -372,6 +420,7 @@ function LogList({
       <form onSubmit={add} className="flex gap-2">
         <Input
           value={draft}
+          maxLength={QUANTIFIED_LINE_MAX}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}

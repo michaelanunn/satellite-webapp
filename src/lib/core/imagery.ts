@@ -20,9 +20,9 @@ export interface ImageryBoard {
   orbit_name: string;
 }
 
-export const MEMORY_LINE_MAX = 200;
+export const MEMORY_LINE_MAX = 1000;
 export const MEMORY_NOTES_MAX = 20000;
-export const MEMORY_GROUP_MAX = 80;
+export const MEMORY_GROUP_MAX = 200;
 export const IMAGERY_ORBIT_KEY = "orbit";
 export const IMAGERY_ORBIT_NAME = "Ungrouped";
 

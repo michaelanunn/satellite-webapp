@@ -61,7 +61,7 @@ function Landing() {
   }, [navigate]);
 
   return (
-    <div className="landing relative min-h-screen overflow-x-hidden bg-background text-foreground">
+    <div className="landing relative min-h-dvh overflow-x-hidden bg-background text-foreground">
       <div className="landing-stars pointer-events-none absolute inset-0 z-0" />
       <a
         href="#main"
@@ -69,18 +69,21 @@ function Landing() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-background/70 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-4">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-background/70 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5 sm:py-4">
           <Link to="/" className="flex items-center gap-2">
             <BrandMark className="size-7" />
             <span className="font-display text-lg leading-none tracking-tight">Satellite</span>
           </Link>
-          <nav aria-label="Landing" className="ml-6 hidden items-center gap-1 lg:flex">
+          <nav
+            aria-label="Landing"
+            className="ml-2 hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex"
+          >
             {FEATURES.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-sm px-2.5 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="shrink-0 rounded-sm px-2.5 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 {item.label}
               </a>
@@ -95,13 +98,27 @@ function Landing() {
             </Button>
           </div>
         </div>
+        <nav
+          aria-label="Landing sections"
+          className="flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {FEATURES.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="shrink-0 rounded-sm px-2.5 py-1 text-sm whitespace-nowrap text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main id="main" className="relative z-10">
         <section className="relative overflow-hidden">
           <div className="landing-orbit pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto max-w-5xl px-5 pt-20 pb-12 text-center sm:pt-28">
-            <h1 className="font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
+          <div className="relative mx-auto max-w-5xl px-5 pt-14 pb-10 text-center sm:pt-28 sm:pb-12">
+            <h1 className="font-display text-4xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
               Keep the people in your orbit.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
@@ -124,6 +141,7 @@ function Landing() {
         <Feature
           id="relationships"
           kicker="Relationships"
+          kickerClassName="font-sans text-lg font-medium tracking-wide text-muted-foreground sm:text-xl"
           title="Everyone you know, on cards you can rearrange."
           copy="Groups, names, and the notes that belong to them."
           preview={<RelationshipsPreview />}
@@ -145,7 +163,7 @@ function Landing() {
         <Feature
           id="quantified-self"
           kicker="Quantified Self"
-          title="The week, then the day."
+          title="The day, then the week."
           copy="Food, actions, milestones, sleep, and mood, at a glance."
           preview={<QuantifiedPreview />}
         />
@@ -183,12 +201,14 @@ function Landing() {
 function Feature({
   id,
   kicker,
+  kickerClassName,
   title,
   copy,
   preview,
 }: {
   id: string;
   kicker: string;
+  kickerClassName?: string;
   title: string;
   copy: string;
   preview: ReactNode;
@@ -196,7 +216,12 @@ function Feature({
   return (
     <section id={id} className="scroll-mt-24 border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:py-28">
-        <p className="font-mono text-xs tracking-[0.24em] text-muted-foreground uppercase">
+        <p
+          className={
+            kickerClassName ??
+            "font-display text-xl tracking-tight text-muted-foreground sm:text-2xl"
+          }
+        >
           {kicker}
         </p>
         <h2 className="mt-4 max-w-4xl font-display text-4xl tracking-tight sm:text-6xl">{title}</h2>

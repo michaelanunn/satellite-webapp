@@ -26,6 +26,7 @@ import {
 import { createPerson, deletePerson } from "@/lib/api/people";
 import { saveSettings } from "@/lib/api/settings";
 import { setHidden } from "@/lib/core/home";
+import { GROUP_NAME_MAX, PERSON_NAME_MAX, SEARCH_MAX } from "@/lib/core/limits";
 import { ATTENTION_STATUSES, type Person } from "@/lib/core/types";
 import {
   DEFAULT_SETTINGS,
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/_authenticated/relationships")({
     const q = s["q"];
     const person = s["person"];
     return {
-      ...(typeof q === "string" && q ? { q: q.slice(0, 80) } : {}),
+      ...(typeof q === "string" && q ? { q: q.slice(0, SEARCH_MAX) } : {}),
       ...(typeof person === "string" && UUID.test(person) ? { person } : {}),
     };
   },
@@ -296,6 +297,7 @@ function RelationshipsPage() {
           type="search"
           aria-label="Search"
           placeholder="Search"
+          maxLength={SEARCH_MAX}
           value={search.q ?? ""}
           onChange={(e) =>
             navigate({
@@ -399,7 +401,7 @@ function RelationshipsPage() {
           <input
             id="new-group"
             value={newGroup}
-            maxLength={80}
+            maxLength={GROUP_NAME_MAX}
             onChange={(e) => setNewGroup(e.target.value)}
             className="mt-1.5 w-full border-0 border-b border-border bg-transparent pb-0.5 text-sm outline-hidden placeholder:text-muted-foreground/70 focus-visible:border-ring"
           />
@@ -541,7 +543,7 @@ function Note({
               onOpenDescription();
             }}
             defaultValue={title}
-            maxLength={80}
+            maxLength={GROUP_NAME_MAX}
             onBlur={(e) => {
               const next = e.target.value.trim();
               if (next && next !== title) onRename(next);
@@ -643,7 +645,7 @@ function Note({
         <input
           aria-label={`Add a name to ${title}`}
           value={name}
-          maxLength={200}
+          maxLength={PERSON_NAME_MAX}
           autoComplete="off"
           onChange={(e) => setName(e.target.value)}
           placeholder="+ name"

@@ -1,4 +1,5 @@
 import { GROUP_DESCRIPTION_MAX } from "@/lib/core/home";
+import { GROUP_NAME_MAX } from "@/lib/core/limits";
 import {
   GROUP_COLORS,
   WORLD_RINGS,
@@ -20,7 +21,7 @@ export async function listGroups(db: Db): Promise<Group[]> {
 }
 
 export async function createGroup(db: Db, name: string, color: number): Promise<Group> {
-  const clean = name.replace(/\s+/g, " ").trim().slice(0, 80);
+  const clean = name.replace(/\s+/g, " ").trim().slice(0, GROUP_NAME_MAX);
   if (!clean) throw new Error("A group needs a name.");
   const { data, error } = await db
     .from("groups")
@@ -35,7 +36,7 @@ export async function createGroup(db: Db, name: string, color: number): Promise<
 }
 
 export async function renameGroup(db: Db, id: string, name: string): Promise<void> {
-  const clean = name.replace(/\s+/g, " ").trim().slice(0, 80);
+  const clean = name.replace(/\s+/g, " ").trim().slice(0, GROUP_NAME_MAX);
   if (!clean) throw new Error("A group needs a name.");
   const { error } = await db.from("groups").update({ name: clean }).eq("id", id);
   if (error) fail("Could not rename the group", error);

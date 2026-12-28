@@ -1,3 +1,4 @@
+import { GOAL_TITLE_MAX } from "@/lib/core/limits";
 import {
   GOAL_ICON_DEFAULT,
   GOAL_NOTES_MAX,
@@ -13,7 +14,7 @@ import { fail, type Db } from "./client";
 const GOAL_IMAGES = "goal-images";
 
 function clean(input: GoalInput) {
-  const title = input.title.replace(/\s+/g, " ").trim().slice(0, 200);
+  const title = input.title.replace(/\s+/g, " ").trim().slice(0, GOAL_TITLE_MAX);
   if (!title) throw new Error("A goal needs a title.");
   const start_month = isMonth(input.start_month) ? input.start_month : null;
   const end_month = isMonth(input.end_month) ? input.end_month : null;

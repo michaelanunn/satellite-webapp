@@ -11,6 +11,8 @@ import { useRedact } from "@/hooks/use-redact";
 import { setHidden } from "@/lib/core/home";
 import {
   IMAGERY_ORBIT_KEY,
+  MEMORY_GROUP_MAX,
+  MEMORY_LINE_MAX,
   MEMORY_NOTES_MAX,
   type ImageryBoard,
   type Memory,
@@ -109,6 +111,7 @@ function ImageryPage() {
           type="search"
           aria-label="Search"
           placeholder="Search"
+          maxLength={MEMORY_LINE_MAX}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           className="h-7 w-28 min-w-0 flex-1 max-w-40 rounded-sm border border-input bg-card px-2 outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -253,7 +256,7 @@ function ImageryPage() {
           <input
             id="new-memory-group"
             value={newGroup}
-            maxLength={80}
+            maxLength={MEMORY_GROUP_MAX}
             onChange={(event) => setNewGroup(event.target.value)}
             className="mt-1.5 w-full border-0 border-b border-border bg-transparent pb-0.5 text-sm outline-hidden placeholder:text-muted-foreground/70 focus-visible:border-ring"
           />
@@ -372,7 +375,7 @@ function MemoryNote({
             key={title}
             aria-label="Group name"
             defaultValue={title}
-            maxLength={80}
+            maxLength={MEMORY_GROUP_MAX}
             onBlur={(event) => {
               const next = event.target.value.trim();
               if (next && next !== title) onRename(next);
@@ -473,7 +476,7 @@ function MemoryNote({
         <input
           aria-label={`Add a memory to ${title}`}
           value={line}
-          maxLength={200}
+          maxLength={MEMORY_LINE_MAX}
           autoComplete="off"
           disabled={redact.on}
           onChange={(event) => setLine(event.target.value)}
@@ -548,6 +551,7 @@ function MemoryPage({
       <input
         aria-label="Memory"
         value={line}
+        maxLength={MEMORY_LINE_MAX}
         onChange={(event) => setLine(event.target.value)}
         onBlur={flush}
         placeholder="A vivid memory"

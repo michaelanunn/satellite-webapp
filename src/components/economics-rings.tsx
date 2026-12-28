@@ -2,12 +2,15 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent
 import {
   MONTH_LABELS,
   monthKey,
+  monthSlot,
+  monthTurns,
   spanCovers,
   spanKey,
   type EconomySpan,
 } from "@/lib/core/economics";
+import { cn } from "@/lib/utils";
 
-const PROJECT_SLIME = [
+const PROJECT_SPAN = [
   "var(--blob-0)",
   "var(--blob-1)",
   "var(--blob-2)",
@@ -22,7 +25,7 @@ const PROJECT_SLIME = [
   "var(--blob-17)",
 ];
 
-const NOTE_SLIME = [
+const NOTE_SPAN = [
   "var(--note-0)",
   "var(--note-1)",
   "var(--note-2)",
@@ -100,12 +103,6 @@ function ringBand(
   ].join(" ");
 }
 
-function monthTurns(index: number) {
-  const slot = (index + 6) % 12;
-  const start = slot / 12;
-  return { start, end: start + 1 / 12, mid: start + 1 / 24 };
-}
-
 function monthFromPoint(target: EventTarget | null): string | null {
   if (!(target instanceof Element)) return null;
   return target.closest("[data-month]")?.getAttribute("data-month") ?? null;
@@ -125,7 +122,7 @@ function spanSweep(span: EconomySpan, year: number) {
     if (spanCovers(span, monthKey(year, index))) indexes.push(index);
   }
   if (indexes.length === 0) return null;
-  const slot = (indexes[0]! + 6) % 12;
+  const slot = monthSlot(indexes[0]!);
   return {
     startTurn: slot / 12,
     sweep: indexes.length / 12,
@@ -133,79 +130,30 @@ function spanSweep(span: EconomySpan, year: number) {
   };
 }
 
-function dripLip(turn: number) {
-  return polar(CX, CY, RX_OUT - 4, RY_OUT + 2, turn);
-}
-
-function slimeHandlePath(turn: number, dir: -1 | 1) {
-  const tip = polar(CX, CY, (RX_OUT + RX_IN) / 2, (RY_OUT + RY_IN) / 2, turn + dir * 0.02);
-  const outer = polar(CX, CY, RX_OUT - 8, RY_OUT - 2, turn);
-  const inner = polar(CX, CY, RX_IN + 10, RY_IN + 4, turn);
+function spanHandlePath(turn: number, dir: -1 | 1) {
+  const tip = polar(CX, CY, (RX_OUT + RX_IN) / 2, (RY_OUT + RY_IN) / 2, turn + dir * 0.018);
+  const outer = polar(CX, CY, RX_OUT - 6, RY_OUT - 2, turn);
+  const inner = polar(CX, CY, RX_IN + 8, RY_IN + 3, turn);
   return `M ${tip.x} ${tip.y} L ${outer.x} ${outer.y} L ${inner.x} ${inner.y} Z`;
 }
 
-function dripPath(turn: number, length: number, width: number) {
-  const lip = dripLip(turn);
-  const neck = width * 0.58;
-  const bulb = width * 1.28;
-  const tipY = lip.y + length;
-  const sway = ((Math.round(turn * 1000) % 7) - 3) * 0.55;
-  return [
-    `M ${lip.x - width} ${lip.y - 6}`,
-    `C ${lip.x - width * 1.08} ${lip.y + length * 0.2}, ${lip.x - neck + sway} ${lip.y + length * 0.52}, ${lip.x - bulb + sway} ${tipY - bulb}`,
-    `A ${bulb} ${bulb * 1.15} 0 1 0 ${lip.x + bulb + sway} ${tipY - bulb}`,
-    `C ${lip.x + neck + sway} ${lip.y + length * 0.52}, ${lip.x + width * 1.08} ${lip.y + length * 0.2}, ${lip.x + width} ${lip.y - 6}`,
-    "Z",
-  ].join(" ");
+function spanBodyPath(startTurn: number, sweep: number, layer: number) {
+  const inset = Math.min(layer, 4) * 3;
+  return sectorPath(
+    CX,
+    CY,
+    RX_OUT - 3 - inset,
+    RY_OUT - 1 - inset * 0.35,
+    RX_IN + 5 + inset,
+    RY_IN + 2 + inset * 0.35,
+    startTurn,
+    startTurn + sweep,
+  );
 }
 
-function slimeBodyPath(startTurn: number, sweep: number, layer: number) {
-  const rxOut = RX_OUT - 2 - layer * 2;
-  const ryOut = RY_OUT + 2 - layer;
-  const rxIn = RX_IN + 10 + layer * 2;
-  const ryIn = RY_IN + 5 + layer;
-  const steps = Math.max(12, Math.round(sweep * 48));
-  const outer: string[] = [];
-  const inner: string[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const turn = startTurn + (sweep * i) / steps;
-    const wobble = Math.sin(i * 1.35) * 2.4 + Math.sin(i * 0.55) * 1.2;
-    const o = polar(CX, CY, rxOut + wobble, ryOut + wobble * 0.4, turn);
-    const n = polar(CX, CY, rxIn, ryIn, turn);
-    outer.push(`${i === 0 ? "M" : "L"} ${o.x} ${o.y}`);
-    inner.push(`L ${n.x} ${n.y}`);
-  }
-  return [...outer, ...inner.reverse(), "Z"].join(" ");
-}
-
-function skirtPath(startTurn: number, sweep: number) {
-  const steps = Math.max(14, Math.round(sweep * 56));
-  const top: string[] = [];
-  const bot: string[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const turn = startTurn + (sweep * i) / steps;
-    const lip = dripLip(turn);
-    const hang = 8 + Math.abs(Math.sin(i * 0.85)) * 7 + Math.abs(Math.cos(i * 0.4)) * 4;
-    top.push(`${i === 0 ? "M" : "L"} ${lip.x} ${lip.y - 8}`);
-    bot.push(`L ${lip.x} ${lip.y + hang}`);
-  }
-  return [...top, ...bot.reverse(), "Z"].join(" ");
-}
-
-function dripSpecs(startTurn: number, sweep: number) {
-  const count = Math.max(5, Math.round(sweep * 72));
-  const lengths = [36, 70, 24, 88, 48, 76, 30, 60, 94, 42, 54, 80];
-  return Array.from({ length: count }, (_, i) => {
-    const turn = startTurn + sweep * ((i + 0.5) / count);
-    const length = lengths[i % lengths.length]! + (i % 3) * 3;
-    const width = 8.6 + (i % 5) * 1.2;
-    return { turn, length, width };
-  });
-}
-
-function slimeFill(span: EconomySpan): string {
-  if (span.person_id) return NOTE_SLIME[span.color % NOTE_SLIME.length] ?? "var(--note-0)";
-  return PROJECT_SLIME[span.color % PROJECT_SLIME.length] ?? "var(--blob-0)";
+function spanFill(span: EconomySpan): string {
+  if (span.person_id) return NOTE_SPAN[span.color % NOTE_SPAN.length] ?? "var(--note-0)";
+  return PROJECT_SPAN[span.color % PROJECT_SPAN.length] ?? "var(--blob-0)";
 }
 
 export function EconomicsRings({
@@ -222,7 +170,10 @@ export function EconomicsRings({
   onGrabItem,
   onDeleteItem,
   onOpenMonth,
+  onOpenYear,
   onYearStep,
+  onMonthStep,
+  className,
 }: {
   years: number[];
   focusYear: number;
@@ -237,7 +188,10 @@ export function EconomicsRings({
   onGrabItem: (item: RingDrag) => void;
   onDeleteItem: (item: RingDrag) => void;
   onOpenMonth: (month: string) => void;
+  onOpenYear: (year: number) => void;
   onYearStep: (delta: number) => void;
+  onMonthStep: (delta: number) => void;
+  className?: string;
 }) {
   const stack = useMemo(() => [...years].sort((a, b) => b - a), [years]);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -292,19 +246,24 @@ export function EconomicsRings({
   };
 
   useEffect(() => {
-    const col = yearColRef.current;
-    if (!col) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
     const onWheel = (event: globalThis.WheelEvent) => {
       event.preventDefault();
       event.stopPropagation();
       const now = Date.now();
       if (now < wheelLock.current) return;
-      if (Math.abs(event.deltaY) < 8) return;
-      wheelLock.current = now + 780;
-      requestStep(event.deltaY > 0 ? 1 : -1);
+      if (Math.abs(event.deltaY) < 1) return;
+      wheelLock.current = now + 180;
+      const delta = event.deltaY > 0 ? -1 : 1;
+      if (monthFromClient(event.clientX, event.clientY)) {
+        onMonthStep(delta);
+        return;
+      }
+      requestStep(delta);
     };
-    col.addEventListener("wheel", onWheel, { passive: false });
-    return () => col.removeEventListener("wheel", onWheel);
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => viewport.removeEventListener("wheel", onWheel);
   });
 
   const restY = (1 - focusIndex) * stepPx;
@@ -313,11 +272,14 @@ export function EconomicsRings({
   return (
     <div
       ref={stageRef}
-      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      className={cn(
+        "pointer-events-none absolute inset-0 flex items-center justify-center px-2 pt-8",
+        className,
+      )}
     >
       <div
         ref={viewportRef}
-        className="pointer-events-auto relative w-[min(72vw,880px)] overflow-hidden pr-24"
+        className="pointer-events-auto relative max-h-full w-full max-w-[880px] overflow-hidden pr-16 sm:pr-24"
         style={{ height: stepPx * 3 }}
       >
         <div
@@ -325,7 +287,7 @@ export function EconomicsRings({
           className="relative flex flex-col items-center"
           style={{
             transform: `translateY(${restY + glide * stepPx}px)`,
-            transition: glide === 0 ? "none" : "transform 760ms cubic-bezier(0.22, 1.12, 0.36, 1)",
+            transition: glide === 0 ? "none" : "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
           onTransitionEnd={(event) => {
             if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
@@ -348,8 +310,7 @@ export function EconomicsRings({
                   opacity,
                   zIndex: 20 - Math.round(Math.abs(dist)),
                   transformOrigin: "center center",
-                  transition:
-                    "transform 760ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 760ms ease",
+                  transition: "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease",
                 }}
               >
                 <YearRing
@@ -369,58 +330,49 @@ export function EconomicsRings({
               </div>
             );
           })}
-          <div className="pointer-events-none absolute top-0 right-0 flex h-full w-28 flex-col">
+          <div
+            ref={yearColRef}
+            className="absolute top-0 right-0 z-30 flex h-full w-16 cursor-ns-resize touch-none flex-col sm:w-28"
+            aria-label="Year column"
+            onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
+              dragY.current = event.clientY;
+            }}
+            onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
+              if (dragY.current == null) return;
+              const dy = event.clientY - dragY.current;
+              if (Math.abs(dy) < 36) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              dragY.current = event.clientY;
+              requestStep(dy < 0 ? 1 : -1);
+            }}
+            onPointerUp={() => {
+              dragY.current = null;
+            }}
+          >
             {stack.map((year, index) => {
               const dist = index - visualFocus;
               return (
-                <div
+                <button
                   key={year}
-                  className="flex items-center justify-center font-sans font-medium text-neutral-100"
+                  type="button"
+                  aria-label={`Open ${year}`}
+                  onClick={() => onOpenYear(year)}
+                  className={cn(
+                    "flex cursor-pointer items-center justify-center font-sans font-medium text-neutral-100 hover:text-white",
+                    Math.abs(dist) < 0.5 ? "text-lg sm:text-[22px]" : "text-sm sm:text-base",
+                  )}
                   style={{
                     height: stepPx,
-                    fontSize: Math.abs(dist) < 0.5 ? 22 : 16,
                     opacity: Math.max(0.35, 1 - Math.abs(dist) * 0.32),
                     transform: `scale(${Math.max(0.82, 1 - Math.abs(dist) * 0.08)})`,
                     transition:
-                      "transform 760ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 760ms ease, font-size 760ms ease",
+                      "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, font-size 240ms ease",
                   }}
                 >
                   {year}
-                </div>
+                </button>
               );
             })}
-          </div>
-        </div>
-        <div
-          ref={yearColRef}
-          className="absolute top-0 right-0 z-10 h-full w-28 cursor-ns-resize touch-none"
-          aria-label="Year column"
-          onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
-            dragY.current = event.clientY;
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
-            if (dragY.current == null) return;
-            const dy = event.clientY - dragY.current;
-            if (Math.abs(dy) < 36) return;
-            dragY.current = event.clientY;
-            requestStep(dy < 0 ? 1 : -1);
-          }}
-          onPointerUp={() => {
-            dragY.current = null;
-          }}
-        >
-          <div className="flex h-full flex-col">
-            {stack.slice(Math.max(0, focusIndex - 1), focusIndex + 2).map((year) => (
-              <button
-                key={year}
-                type="button"
-                onClick={() => onSelectYear(year)}
-                className="flex flex-1 items-center justify-center font-sans text-[20px] font-medium text-transparent"
-              >
-                {year}
-              </button>
-            ))}
           </div>
         </div>
       </div>
@@ -457,6 +409,7 @@ function YearRing({
   onOpenMonth?: (month: string) => void;
 }) {
   const resizing = useRef<{ item: RingDrag; edge: "start" | "end" } | null>(null);
+  const spanFrom = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const move = (event: globalThis.PointerEvent) => {
       const current = resizing.current;
@@ -511,6 +464,11 @@ function YearRing({
     return null;
   };
 
+  const selectedIndex = selectedMonth.startsWith(`${year}-`)
+    ? Number(selectedMonth.slice(5)) - 1
+    : -1;
+  const selectedTurns = selectedIndex >= 0 && selectedIndex < 12 ? monthTurns(selectedIndex) : null;
+
   return (
     <div className="relative w-full" data-year-ring>
       <svg viewBox="0 0 860 390" className="h-auto w-full overflow-visible">
@@ -539,22 +497,6 @@ function YearRing({
           <filter id={`soft-${year}`} x="-20%" y="-20%" width="140%" height="160%">
             <feDropShadow dx="0" dy="14" stdDeviation="10" floodColor="#000" floodOpacity="0.45" />
           </filter>
-          <filter id={`goo-${year}`} x="-40%" y="-20%" width="180%" height="220%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="blur" />
-            <feColorMatrix
-              in="blur"
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-              result="goo"
-            />
-            <feBlend in="SourceGraphic" in2="goo" />
-          </filter>
-          <linearGradient id={`slime-shine-${year}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fff" stopOpacity="0.86" />
-            <stop offset="22%" stopColor="#fff" stopOpacity="0.34" />
-            <stop offset="55%" stopColor="#fff" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#000" stopOpacity="0.2" />
-          </linearGradient>
         </defs>
         <g filter={`url(#soft-${year})`}>
           <path
@@ -601,13 +543,12 @@ function YearRing({
         {MONTH_LABELS.map((_, index) => {
           const month = monthKey(year, index);
           const turns = monthTurns(index);
-          const active = selectedMonth === month;
           return (
             <path
               key={month}
               d={sectorPath(CX, CY, RX_OUT, RY_OUT, RX_IN, RY_IN, turns.start, turns.end)}
-              fill={active ? "#ffffff" : "transparent"}
-              fillOpacity={active ? 0.06 : 0}
+              fill="transparent"
+              fillOpacity={0}
               className="cursor-pointer"
               data-month={month}
               onPointerDown={() => {
@@ -634,18 +575,16 @@ function YearRing({
             const sweep = spanSweep(span, year);
             if (!sweep) return null;
             const item = itemFromSpan(span);
-            const fill = slimeFill(span);
+            const fill = spanFill(span);
             const layer = Math.max(0, span.layer);
-            const body = slimeBodyPath(sweep.startTurn, sweep.sweep, layer);
-            const skirt = skirtPath(sweep.startTurn, sweep.sweep);
-            const drips = dripSpecs(sweep.startTurn, sweep.sweep);
+            const body = spanBodyPath(sweep.startTurn, sweep.sweep, layer);
             return (
               <g
                 key={spanKey(span)}
-                className="slime-blob cursor-grab"
-                style={{ animationDelay: `${layer * 0.35}s` }}
+                className="cursor-grab"
                 onPointerDown={(event: PointerEvent<SVGGElement>) => {
                   if (!item || resizing.current) return;
+                  spanFrom.current = { x: event.clientX, y: event.clientY };
                   event.currentTarget.setPointerCapture(event.pointerId);
                   onGrabItem(item);
                   const month = monthFromClient(event.clientX, event.clientY);
@@ -658,27 +597,24 @@ function YearRing({
                 }}
                 onPointerUp={(event: PointerEvent<SVGGElement>) => {
                   if (!item || resizing.current) return;
+                  const from = spanFrom.current;
+                  spanFrom.current = null;
                   const over = monthFromClient(event.clientX, event.clientY);
+                  const clicked =
+                    from != null && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 6;
+                  if (clicked && over) {
+                    onSelectYear();
+                    onSelectMonth(over);
+                    onOpenMonth?.(over);
+                    return;
+                  }
                   if (!over) onDeleteItem(item);
                 }}
               >
-                <path d={body} fill="#000" opacity={0.28} transform="translate(0 8)" />
-                <path d={skirt} fill="#000" opacity={0.22} transform="translate(1 10)" />
-                <g filter={`url(#goo-${year})`}>
-                  <path d={body} fill={fill} />
-                  <path d={skirt} fill={fill} />
-                  {drips.map((drip, index) => (
-                    <path
-                      key={`${spanKey(span)}-drip-${index}`}
-                      d={dripPath(drip.turn, drip.length, drip.width)}
-                      fill={fill}
-                    />
-                  ))}
-                </g>
-                <path d={body} fill={`url(#slime-shine-${year})`} />
+                <path d={body} fill={fill} fillOpacity={0.88} />
                 {item && span.start_month.startsWith(String(year)) && (
                   <path
-                    d={slimeHandlePath(sweep.startTurn, -1)}
+                    d={spanHandlePath(sweep.startTurn, -1)}
                     fill="#f4f4f4"
                     stroke="#1a1a1a"
                     strokeWidth="1"
@@ -693,7 +629,7 @@ function YearRing({
                 )}
                 {item && span.end_month.startsWith(String(year)) && (
                   <path
-                    d={slimeHandlePath(sweep.startTurn + sweep.sweep, 1)}
+                    d={spanHandlePath(sweep.startTurn + sweep.sweep, 1)}
                     fill="#f4f4f4"
                     stroke="#1a1a1a"
                     strokeWidth="1"
@@ -709,10 +645,31 @@ function YearRing({
               </g>
             );
           })}
+        {selectedTurns && (
+          <path
+            d={sectorPath(
+              CX,
+              CY,
+              RX_OUT,
+              RY_OUT,
+              RX_IN,
+              RY_IN,
+              selectedTurns.start,
+              selectedTurns.end,
+            )}
+            fill="#ffffff"
+            fillOpacity={0.28}
+            stroke="#ffffff"
+            strokeWidth={2.4}
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+        )}
         {MONTH_LABELS.map((label, index) => {
           const month = monthKey(year, index);
           const turns = monthTurns(index);
           const mid = polar(CX, CY, (RX_OUT + RX_IN) / 2, (RY_OUT + RY_IN) / 2, turns.mid);
+          const active = selectedMonth === month;
           return (
             <text
               key={`label-${month}`}
@@ -720,7 +677,11 @@ function YearRing({
               y={mid.y}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="pointer-events-none fill-neutral-100 text-[14px] font-medium"
+              className={
+                active
+                  ? "pointer-events-none fill-white text-[15px] font-semibold"
+                  : "pointer-events-none fill-neutral-100 text-[14px] font-medium"
+              }
             >
               {label}
             </text>

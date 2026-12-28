@@ -1,4 +1,11 @@
-import { cleanLine, emptyDay, type QuantifiedDay } from "@/lib/core/quantified-self";
+import {
+  cleanJournal,
+  cleanLine,
+  cleanTime,
+  emptyDay,
+  sleepHoursBetween,
+  type QuantifiedDay,
+} from "@/lib/core/quantified-self";
 
 const KEY = "satellite-quantified-self-v1";
 
@@ -11,6 +18,12 @@ function readAll(): Record<string, QuantifiedDay> {
     const days: Record<string, QuantifiedDay> = {};
     for (const [date, day] of Object.entries(parsed.days)) {
       if (!day || typeof day !== "object") continue;
+      const sleepBed = typeof day.sleepBed === "string" ? cleanTime(day.sleepBed) : "";
+      const sleepWake = typeof day.sleepWake === "string" ? cleanTime(day.sleepWake) : "";
+      const storedHours =
+        typeof day.sleepHours === "number" && Number.isFinite(day.sleepHours)
+          ? day.sleepHours
+          : null;
       days[date] = {
         ...emptyDay(date),
         food: Array.isArray(day.food) ? day.food.filter((item) => typeof item === "string") : [],
@@ -20,12 +33,12 @@ function readAll(): Record<string, QuantifiedDay> {
         milestones: Array.isArray(day.milestones)
           ? day.milestones.filter((item) => typeof item === "string")
           : [],
-        sleepHours:
-          typeof day.sleepHours === "number" && Number.isFinite(day.sleepHours)
-            ? day.sleepHours
-            : null,
+        sleepBed,
+        sleepWake,
+        sleepHours: sleepHoursBetween(sleepBed, sleepWake) ?? storedHours,
         mood: typeof day.mood === "string" ? day.mood : "",
         appearance: typeof day.appearance === "string" ? day.appearance : "",
+        journal: typeof day.journal === "string" ? cleanJournal(day.journal) : "",
       };
     }
     return days;
@@ -54,8 +67,15 @@ export function writeQuantifiedDay(day: QuantifiedDay) {
     food: day.food.map(cleanLine).filter(Boolean),
     actions: day.actions.map(cleanLine).filter(Boolean),
     milestones: day.milestones.map(cleanLine).filter(Boolean),
+    sleepBed: cleanTime(day.sleepBed),
+    sleepWake: cleanTime(day.sleepWake),
+    sleepHours:
+      day.sleepBed || day.sleepWake
+        ? sleepHoursBetween(day.sleepBed, day.sleepWake)
+        : day.sleepHours,
     mood: cleanLine(day.mood),
     appearance: cleanLine(day.appearance),
+    journal: cleanJournal(day.journal),
   };
   writeAll(days);
 }

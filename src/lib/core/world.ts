@@ -1,5 +1,7 @@
 // Groups ("ecosystems"), goals, connections and the blob rules of the World page. No DOM or React here.
 
+import { PERSON_NAME_MAX } from "./limits";
+
 export const BLOB_MIN = 1;
 export const BLOB_MAX = 10;
 /** Everyone starts neutral. */
@@ -58,7 +60,7 @@ export interface GoalInput {
 /** A new goal's icon until another emoji is picked. */
 export const GOAL_ICON_DEFAULT = "✨";
 export const GOAL_NOTES_MAX = 20000;
-export const GOAL_ONE_LINER_MAX = 300;
+export const GOAL_ONE_LINER_MAX = 1000;
 
 export function clampBlobSize(n: number): number {
   if (!Number.isFinite(n)) return BLOB_START;
@@ -113,7 +115,7 @@ export function frictionProblem(outcome: FrictionOutcome, nextAction: string): s
 export function splitNames(raw: string): string[] {
   const out: string[] = [];
   for (const part of raw.split(/[,\n]/)) {
-    const name = part.replace(/\s+/g, " ").trim().slice(0, 200);
+    const name = part.replace(/\s+/g, " ").trim().slice(0, PERSON_NAME_MAX);
     if (name && !out.some((n) => n.toLowerCase() === name.toLowerCase())) out.push(name);
   }
   return out;

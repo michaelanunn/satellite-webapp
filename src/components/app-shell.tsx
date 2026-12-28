@@ -37,6 +37,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
 
   // Side pages and the World start right under the header, whatever its height.
   const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = headerRef.current;
     if (!el) return;
@@ -47,6 +48,11 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  useLayoutEffect(() => {
+    const active = navRef.current?.querySelector('[aria-current="page"]');
+    if (active instanceof HTMLElement)
+      active.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [pathname]);
   // The location can change before the old page leaves the Outlet. Match the frame to
   // the page actually being rendered, so Projects never flashes in the World's layout.
   const renderedPath = useMatches({ select: (matches) => matches.at(-1)?.pathname ?? pathname });
@@ -67,17 +73,42 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <header
         ref={headerRef}
-        className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm"
+        className="sticky top-0 z-30 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm"
       >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
-          <Link to="/home" className="flex shrink-0 items-center gap-2">
-            <BrandMark className="size-7" />
-            <span className="font-display text-lg leading-none tracking-tight">Satellite</span>
-          </Link>
-          <nav aria-label="Main" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:px-4 sm:py-2.5">
+          <div className="flex items-center gap-3">
+            <Link to="/home" className="flex shrink-0 items-center gap-2">
+              <BrandMark className="size-7" />
+              <span className="font-display text-lg leading-none tracking-tight">Satellite</span>
+            </Link>
+            <div className="ml-auto flex items-center gap-2 sm:hidden">
+              <Switch
+                id="private-view-mobile"
+                checked={redact.on}
+                onCheckedChange={redact.toggle}
+              />
+              <Label htmlFor="private-view-mobile" className="sr-only">
+                Private view
+              </Label>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={signOut}
+                title={redact.on ? undefined : email}
+                aria-label="Sign out"
+              >
+                <LogOut />
+              </Button>
+            </div>
+          </div>
+          <nav
+            ref={navRef}
+            aria-label="Main"
+            className="flex w-full gap-1 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:order-none sm:w-auto sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+          >
             {NAV.map((item) => {
               const active = item.active(pathname);
               return (
@@ -86,7 +117,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
                   to={item.to}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-sm px-2.5 py-1.5 text-sm",
+                    "shrink-0 rounded-sm px-2.5 py-1.5 text-sm whitespace-nowrap",
                     active
                       ? "bg-accent font-medium text-foreground"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -97,7 +128,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
               );
             })}
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto hidden items-center gap-3 sm:flex">
             <div className="flex items-center gap-2">
               <Switch id="private-view" checked={redact.on} onCheckedChange={redact.toggle} />
               <Label htmlFor="private-view" className="flex items-center gap-1 text-sm font-normal">
@@ -124,8 +155,10 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
       </header>
       <main
         className={cn(
-          layout === "page" && "mx-auto max-w-6xl px-4 py-8",
-          layout === "wide" && "px-4 py-6",
+          layout === "page" &&
+            "mx-auto max-w-6xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:py-8",
+          layout === "wide" &&
+            "px-3 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-6",
         )}
       >
         {children}

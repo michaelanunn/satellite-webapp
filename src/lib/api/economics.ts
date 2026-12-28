@@ -1,3 +1,4 @@
+import { ECONOMY_NOTE_MAX } from "@/lib/core/limits";
 import {
   cleanAmount,
   cleanSource,
@@ -66,7 +67,7 @@ export async function addEconomyEntry(db: Db, input: EconomyEntryInput): Promise
       amount,
       source: cleanSource(input.source),
       goal_id: input.goal_id,
-      note: input.note.trim().slice(0, 400),
+      note: input.note.trim().slice(0, ECONOMY_NOTE_MAX),
     })
     .select("id,month,kind,amount,source,goal_id,note,created_at")
     .single();

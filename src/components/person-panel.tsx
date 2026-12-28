@@ -15,6 +15,7 @@ import { SidePage } from "@/components/side-page";
 import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { updatePerson } from "@/lib/api/people";
+import { PERSON_NAME_MAX } from "@/lib/core/limits";
 import { PERSON_NOTES_MAX, type Person } from "@/lib/core/types";
 import { personQuery } from "@/lib/queries";
 import { useRedact } from "@/hooks/use-redact";
@@ -167,7 +168,7 @@ function PersonPage({ person }: { person: Person }) {
       <input
         aria-label="Name"
         value={name}
-        maxLength={200}
+        maxLength={PERSON_NAME_MAX}
         autoComplete="off"
         onChange={(e) => setName(e.target.value)}
         onBlur={() => {

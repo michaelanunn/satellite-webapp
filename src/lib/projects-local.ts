@@ -1,5 +1,6 @@
+import { GOAL_TITLE_MAX } from "@/lib/core/limits";
 import { isProjectDate } from "@/lib/core/project-dates";
-import { GOAL_ICON_DEFAULT } from "@/lib/core/world";
+import { GOAL_ICON_DEFAULT, GOAL_NOTES_MAX, GOAL_ONE_LINER_MAX } from "@/lib/core/world";
 
 export interface Project {
   id: string;
@@ -26,7 +27,7 @@ export interface ProjectInput {
 const KEY = "satellite-projects-v1";
 
 function cleanTitle(title: string) {
-  return title.replace(/\s+/g, " ").trim().slice(0, 200);
+  return title.replace(/\s+/g, " ").trim().slice(0, GOAL_TITLE_MAX);
 }
 
 function read(): Project[] {
@@ -75,8 +76,8 @@ export function createProject(input: Partial<ProjectInput> & { title: string }):
     id: crypto.randomUUID(),
     title,
     icon: input.icon?.trim() || GOAL_ICON_DEFAULT,
-    one_liner: input.one_liner?.trim() ?? "",
-    notes: input.notes?.trim() ?? "",
+    one_liner: (input.one_liner?.trim() ?? "").slice(0, GOAL_ONE_LINER_MAX),
+    notes: (input.notes?.trim() ?? "").slice(0, GOAL_NOTES_MAX),
     start_month: input.start_month ?? null,
     end_month: input.end_month ?? null,
     person_ids: [...new Set(input.person_ids ?? [])],
@@ -96,8 +97,8 @@ export function updateProject(id: string, input: ProjectInput): Project {
     ...current,
     title,
     icon: input.icon.trim() || GOAL_ICON_DEFAULT,
-    one_liner: input.one_liner.trim(),
-    notes: input.notes.trim(),
+    one_liner: input.one_liner.trim().slice(0, GOAL_ONE_LINER_MAX),
+    notes: input.notes.trim().slice(0, GOAL_NOTES_MAX),
     start_month: input.start_month,
     end_month: input.end_month,
     person_ids: [...new Set(input.person_ids)],

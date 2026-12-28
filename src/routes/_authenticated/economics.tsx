@@ -9,24 +9,54 @@ import {
   type FormEvent,
   type PointerEvent,
 } from "react";
-import { ChevronDown, ChevronLeft, GripVertical, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, GripVertical, ListFilter, X } from "lucide-react";
 import { toast } from "sonner";
 import { EconomicsRings, type RingDrag } from "@/components/economics-rings";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  ECONOMY_SOURCE_MAX,
+  ECONOMY_YEAR_NOTE_MAX,
+  GOAL_TITLE_MAX,
+  SEARCH_MAX,
+} from "@/lib/core/limits";
 import { ORBIT_NAME, type Goal } from "@/lib/core/world";
 import { createProject, listProjects, type Project } from "@/lib/projects-local";
 import {
   MONTH_LABELS,
+  addMonths,
   clampYear,
+  formatMoney,
   monthKey,
+  monthMoney,
   nextLayer,
+  spanCovers,
   visibleYears,
+  yearTotals,
+  type EconomyEntry,
+  type EconomyKind,
   type EconomySpan,
 } from "@/lib/core/economics";
-import { deleteEconomySpan, upsertEconomySpan } from "@/lib/economics-store";
+import {
+  createEconomyEntry,
+  deleteEconomyEntry,
+  deleteEconomySpan,
+  persistEconomyProfile,
+  upsertEconomySpan,
+} from "@/lib/economics-store";
+import {
+  localGetMonthNote,
+  localGetMonthValue,
+  localGetYearNote,
+  localSaveMonthNote,
+  localSaveMonthValue,
+  localSaveYearNote,
+} from "@/lib/economics-local";
 import {
   allPeopleQuery,
+  economyEntriesQuery,
   economyProfileQuery,
   economySpansQuery,
   goalsQuery,
@@ -35,6 +65,7 @@ import {
 import { NOTE_BG, pick } from "@/lib/group-colors";
 import { useRedact } from "@/hooks/use-redact";
 import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/economics")({
   head: () => ({
@@ -49,6 +80,7 @@ export const Route = createFileRoute("/_authenticated/economics")({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(economySpansQuery()),
+      context.queryClient.ensureQueryData(economyEntriesQuery()),
       context.queryClient.ensureQueryData(economyProfileQuery()),
       context.queryClient.ensureQueryData(allPeopleQuery()),
       context.queryClient.ensureQueryData(groupsQuery()),
@@ -66,6 +98,7 @@ function EconomicsPage() {
     typeof localStorage === "undefined" ? [] : listProjects(),
   );
   const { data: spans } = useSuspenseQuery(economySpansQuery());
+  const { data: entries } = useSuspenseQuery(economyEntriesQuery());
   const { data: profile } = useSuspenseQuery(economyProfileQuery());
   const { data: people } = useSuspenseQuery(allPeopleQuery());
   const { data: groups } = useSuspenseQuery(groupsQuery());
@@ -78,9 +111,17 @@ function EconomicsPage() {
   );
   const [dragging, setDragging] = useState<RingDrag | null>(null);
   const [openMonth, setOpenMonth] = useState<string | null>(null);
+  const [openYear, setOpenYear] = useState<number | null>(null);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [yearNote, setYearNote] = useState("");
+  const [monthNote, setMonthNote] = useState("");
+  const [monthValue, setMonthValue] = useState("");
   const placedPeople = useRef<{ personId: string; before: EconomySpan | null }[]>([]);
   const draggingRef = useRef<RingDrag | null>(null);
   const dragFrom = useRef<{ x: number; y: number } | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const notesRef = useRef<HTMLElement | null>(null);
+  const panelOpen = Boolean(openMonth || openYear);
   draggingRef.current = dragging;
   const years = visibleYears(focusYear, firstYear, 2);
   const groupById = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
@@ -96,6 +137,33 @@ function EconomicsPage() {
   const clearSpan = useMutation({
     mutationFn: deleteEconomySpan,
     onSuccess: refresh,
+  });
+  const addEntry = useMutation({
+    mutationFn: createEconomyEntry,
+    onSuccess: refresh,
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not save that money entry"),
+  });
+  const removeEntry = useMutation({
+    mutationFn: deleteEconomyEntry,
+    onSuccess: refresh,
+  });
+  const saveProfile = useMutation({
+    mutationFn: persistEconomyProfile,
+    onSuccess: (saved) => {
+      queryClient.setQueryData(economyProfileQuery().queryKey, saved);
+      const next = saved.first_year || today.getFullYear();
+      setFocusYear((year) => clampYear(year, next));
+      setSelectedMonth(
+        (month) => `${clampYear(Number(month.slice(0, 4)), next)}-${month.slice(5)}`,
+      );
+      setOpenYear((yearOpen) => (yearOpen == null ? null : clampYear(yearOpen, next)));
+      setOpenMonth((month) => {
+        if (!month) return null;
+        const monthYear = Number(month.slice(0, 4));
+        return clampYear(monthYear, next) === monthYear ? month : null;
+      });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not save the first year"),
   });
   useEffect(() => {
     const reload = () => setProjects(listProjects());
@@ -117,6 +185,64 @@ function EconomicsPage() {
     setFocusYear(next);
     setSelectedMonth((month) => `${next}-${month.slice(5)}`);
   };
+
+  const stepMonth = (delta: number) => {
+    const next = addMonths(selectedMonth, delta);
+    const year = Number(next.slice(0, 4));
+    if (clampYear(year, firstYear) !== year) return;
+    setFocusYear(year);
+    setSelectedMonth(next);
+  };
+
+  const closePanel = () => {
+    setOpenMonth(null);
+    setOpenYear(null);
+  };
+
+  const pickFirstYear = (year: number) => {
+    const next = Math.round(year);
+    if (!Number.isFinite(next) || next === firstYear) return;
+    saveProfile.mutate({ ...profile, first_year: next, setup_done: true });
+  };
+
+  useEffect(() => {
+    if (openYear == null) {
+      setYearNote("");
+      return;
+    }
+    setYearNote(typeof localStorage === "undefined" ? "" : localGetYearNote(openYear));
+  }, [openYear]);
+
+  useEffect(() => {
+    if (openMonth == null) {
+      setMonthNote("");
+      setMonthValue("");
+      return;
+    }
+    const stored = typeof localStorage === "undefined";
+    setMonthNote(stored ? "" : localGetMonthNote(openMonth));
+    setMonthValue(stored ? "" : localGetMonthValue(openMonth));
+  }, [openMonth]);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closePanel();
+    };
+    const onPointer = (event: globalThis.PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (panelRef.current?.contains(target)) return;
+      if (notesRef.current?.contains(target)) return;
+      closePanel();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [panelOpen]);
 
   const ownerSpan = (item: RingDrag) =>
     spans.find((span) =>
@@ -238,7 +364,7 @@ function EconomicsPage() {
 
   return (
     <div
-      className="relative h-[calc(100vh-var(--shell-top,57px))] overflow-hidden"
+      className="relative h-[calc(100dvh-var(--shell-top,57px))] overflow-hidden"
       onPointerDown={(event) => {
         dragFrom.current = { x: event.clientX, y: event.clientY };
       }}
@@ -265,12 +391,54 @@ function EconomicsPage() {
         onDeleteItem={(item) =>
           clearSpan.mutate(item.kind === "person" ? `person:${item.id}` : `project:${item.id}`)
         }
-        onOpenMonth={setOpenMonth}
+        onOpenMonth={(month) => {
+          setOpenYear(null);
+          setOpenMonth(month);
+        }}
+        onOpenYear={(year) => {
+          setYear(year);
+          setOpenMonth(null);
+          setOpenYear(year);
+        }}
         onYearStep={(delta) => setYear(focusYear + delta)}
+        onMonthStep={stepMonth}
+        className="md:pl-72"
       />
 
-      <aside className="absolute left-4 top-20 z-20 flex max-h-[calc(100%-6rem)] w-64 flex-col gap-3 overflow-auto">
+      {panelOpen && (
+        <button
+          type="button"
+          aria-label="Dismiss year page"
+          className="absolute inset-0 z-[25] cursor-default bg-black/25"
+          onClick={closePanel}
+        />
+      )}
+
+      <FirstYearFilter
+        firstYear={firstYear}
+        nowYear={today.getFullYear()}
+        disabled={saveProfile.isPending}
+        onPick={pickFirstYear}
+      />
+
+      <button
+        type="button"
+        className="absolute top-12 left-12 z-40 rounded-md border border-border bg-background/90 px-3 py-1.5 text-sm md:hidden"
+        aria-expanded={notesOpen}
+        onClick={() => setNotesOpen((open) => !open)}
+      >
+        {notesOpen ? "Hide notes" : "Notes"}
+      </button>
+
+      <aside
+        ref={notesRef}
+        className={cn(
+          "absolute top-20 left-3 z-30 flex max-h-[calc(100%-6rem)] w-[min(16rem,calc(100%-1.5rem))] flex-col gap-3 overflow-auto md:left-4 md:w-64",
+          !notesOpen && "max-md:hidden",
+        )}
+      >
         <ProjectNote
+          month={selectedMonth}
           goals={projects.map((project) => ({
             id: project.id,
             title: redact.title(project.title),
@@ -282,6 +450,7 @@ function EconomicsPage() {
           onAdd={(title) => addProject.mutate(title)}
         />
         <GoalNote
+          month={selectedMonth}
           goals={goals.map((goal) => ({ id: goal.id, title: redact.title(goal.title) }))}
           spans={spans}
           onDragStart={setDragging}
@@ -289,6 +458,7 @@ function EconomicsPage() {
           onRemoveSpan={(goalId) => clearSpan.mutate(`project:${goalId}`)}
         />
         <PeopleNote
+          month={selectedMonth}
           people={people.map((person) => ({
             id: person.id,
             name: redact.name(person.id, person.name),
@@ -304,12 +474,24 @@ function EconomicsPage() {
           onDragEnd={() => setDragging(null)}
           onRemoveSpan={(personId) => clearSpan.mutate(`person:${personId}`)}
         />
+        <CashNote
+          month={selectedMonth}
+          entries={entries}
+          hidden={redact.on}
+          onAdd={(input) => addEntry.mutate(input)}
+          onRemove={(id) => removeEntry.mutate(id)}
+        />
       </aside>
 
       {openMonth && (
         <MonthPage
+          key={openMonth}
           month={openMonth}
+          note={monthNote}
+          value={monthValue}
           spans={spans}
+          entries={entries}
+          hidden={redact.on}
           goals={[
             ...projects.map((project) => ({ id: project.id, title: redact.title(project.title) })),
             ...goals.map((goal: Goal) => ({ id: goal.id, title: redact.title(goal.title) })),
@@ -318,32 +500,136 @@ function EconomicsPage() {
             id: person.id,
             name: redact.name(person.id, person.name),
           }))}
+          panelRef={panelRef}
           onDropItem={dropItem}
-          onClose={() => setOpenMonth(null)}
+          onNote={(note) => {
+            setMonthNote(note);
+            localSaveMonthNote(openMonth, note);
+          }}
+          onValue={(value) => {
+            setMonthValue(value);
+            localSaveMonthValue(openMonth, value);
+          }}
+          onAddEntry={(input) => addEntry.mutate(input)}
+          onRemoveEntry={(id) => removeEntry.mutate(id)}
+          onClose={closePanel}
+        />
+      )}
+      {openYear != null && (
+        <YearPage
+          key={openYear}
+          year={openYear}
+          note={yearNote}
+          entries={entries}
+          hidden={redact.on}
+          panelRef={panelRef}
+          onNote={(note) => {
+            setYearNote(note);
+            localSaveYearNote(openYear, note);
+          }}
+          onClose={closePanel}
         />
       )}
     </div>
   );
 }
 
+function FirstYearFilter({
+  firstYear,
+  nowYear,
+  disabled,
+  onPick,
+}: {
+  firstYear: number;
+  nowYear: number;
+  disabled: boolean;
+  onPick: (year: number) => void;
+}) {
+  const years = useMemo(() => {
+    const start = Math.min(firstYear, nowYear - 100);
+    const end = Math.max(firstYear, nowYear);
+    const list: number[] = [];
+    for (let year = end; year >= start; year--) list.push(year);
+    return list;
+  }, [firstYear, nowYear]);
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="Filter first year"
+          title="Pick first year"
+          className="absolute top-10 left-3 z-40 flex size-8 items-center justify-center rounded-md border border-border bg-background/90 text-muted-foreground hover:bg-accent hover:text-foreground md:left-4"
+        >
+          <ListFilter className="size-3.5" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-48 p-3">
+        <Label htmlFor="economics-first-year" className="text-xs text-muted-foreground">
+          First year
+        </Label>
+        <select
+          id="economics-first-year"
+          className="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+          value={firstYear}
+          disabled={disabled}
+          onChange={(event) => onPick(Number(event.target.value))}
+        >
+          {years.map((year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          ))}
+        </select>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function MonthPage({
   month,
+  note,
+  value,
   spans,
+  entries,
+  hidden,
   goals,
   people,
+  panelRef,
   onDropItem,
+  onNote,
+  onValue,
+  onAddEntry,
+  onRemoveEntry,
   onClose,
 }: {
   month: string;
+  note: string;
+  value: string;
   spans: {
     goal_id: string | null;
     person_id: string | null;
     start_month: string;
     end_month: string;
   }[];
+  entries: EconomyEntry[];
+  hidden: boolean;
   goals: { id: string; title: string }[];
   people: { id: string; name: string }[];
+  panelRef: { current: HTMLElement | null };
   onDropItem: (item: RingDrag, month: string) => void;
+  onNote: (note: string) => void;
+  onValue: (value: string) => void;
+  onAddEntry: (input: {
+    month: string;
+    kind: EconomyKind;
+    amount: number;
+    source: string;
+    goal_id: string | null;
+    note: string;
+  }) => void;
+  onRemoveEntry: (id: string) => void;
   onClose: () => void;
 }) {
   const year = month.slice(0, 4);
@@ -355,8 +641,11 @@ function MonthPage({
   const names = here
     .map((span) => people.find((person) => person.id === span.person_id)?.name)
     .filter((name): name is string => Boolean(name));
+  const totals = monthMoney(entries, month);
+  const monthEntries = entries.filter((entry) => entry.month === month);
   return (
     <aside
+      ref={panelRef}
       aria-label={`${label} ${year}`}
       data-open-month={month}
       onDragOver={(event) => event.preventDefault()}
@@ -369,7 +658,7 @@ function MonthPage({
         else if (projectId) onDropItem({ kind: "project", id: projectId }, month);
         else if (goalId) onDropItem({ kind: "goal", id: goalId }, month);
       }}
-      className="absolute top-10 right-4 bottom-4 z-30 flex w-[min(34rem,calc(100%-2rem))] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl"
+      className="absolute top-10 right-4 bottom-4 z-40 flex w-[min(34rem,calc(100%-2rem))] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl"
     >
       <div className="flex items-start justify-between px-8 pt-8">
         <div>
@@ -410,8 +699,312 @@ function MonthPage({
             ))}
           </ul>
         )}
+        <div className="mt-8 grid gap-3">
+          <h3 className="text-xs font-medium text-muted-foreground">Cash</h3>
+          <CashTotals totals={totals} hidden={hidden} />
+          <CashForm
+            month={month}
+            hidden={hidden}
+            entries={monthEntries}
+            onAdd={onAddEntry}
+            onRemove={onRemoveEntry}
+          />
+        </div>
+        <div className="mt-8 grid gap-2">
+          <span className="text-xs font-medium text-muted-foreground">Notes</span>
+          <label className="grid gap-1.5">
+            <span className="text-sm text-muted-foreground">
+              Rockefeller: Fully focus on one priority
+            </span>
+            <Input
+              aria-label={`${label} ${year} Rockefeller: Fully focus on one priority`}
+              value={hidden ? "" : value}
+              disabled={hidden}
+              maxLength={ECONOMY_SOURCE_MAX}
+              onChange={(event) => onValue(event.target.value)}
+              className="h-9"
+            />
+          </label>
+          <Textarea
+            aria-label={`${label} ${year} notes`}
+            value={hidden ? "" : note}
+            disabled={hidden}
+            maxLength={ECONOMY_YEAR_NOTE_MAX}
+            onChange={(event) => onNote(event.target.value)}
+            placeholder={`Write about ${label}…`}
+            className="min-h-48 resize-y text-base leading-7"
+          />
+        </div>
       </div>
     </aside>
+  );
+}
+
+function YearPage({
+  year,
+  note,
+  entries,
+  hidden,
+  panelRef,
+  onNote,
+  onClose,
+}: {
+  year: number;
+  note: string;
+  entries: EconomyEntry[];
+  hidden: boolean;
+  panelRef: { current: HTMLElement | null };
+  onNote: (note: string) => void;
+  onClose: () => void;
+}) {
+  const totals = yearTotals(entries, year);
+  return (
+    <aside
+      ref={panelRef}
+      aria-label={`${year} notes`}
+      className="absolute top-10 right-4 bottom-4 z-40 flex w-[min(34rem,calc(100%-2rem))] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl"
+    >
+      <div className="flex items-start justify-between px-8 pt-8">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Year</p>
+          <h2 className="mt-1 font-display text-4xl tracking-tight">{year}</h2>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close year page"
+          className="rounded-sm p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto px-8 py-6">
+        <CashTotals totals={totals} hidden={hidden} />
+        <label className="mt-8 grid gap-2">
+          <span className="text-xs font-medium text-muted-foreground">Notes</span>
+          <Textarea
+            aria-label={`${year} notes`}
+            value={hidden ? "" : note}
+            disabled={hidden}
+            maxLength={ECONOMY_YEAR_NOTE_MAX}
+            onChange={(event) => onNote(event.target.value)}
+            placeholder={`Write about ${year}…`}
+            className="min-h-64 resize-y text-base leading-7"
+          />
+        </label>
+      </div>
+    </aside>
+  );
+}
+
+function CashTotals({
+  totals,
+  hidden,
+}: {
+  totals: { income: number; expense: number; net: number };
+  hidden: boolean;
+}) {
+  const show = (amount: number) => (hidden ? "••" : formatMoney(amount));
+  return (
+    <dl className="grid grid-cols-3 gap-2 text-sm">
+      <div>
+        <dt className="text-xs text-muted-foreground">Earned</dt>
+        <dd className="mt-1 font-display text-xl tracking-tight">{show(totals.income)}</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Spent</dt>
+        <dd className="mt-1 font-display text-xl tracking-tight">{show(totals.expense)}</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Net</dt>
+        <dd className="mt-1 font-display text-xl tracking-tight">{show(totals.net)}</dd>
+      </div>
+    </dl>
+  );
+}
+
+function monthLabel(month: string): string {
+  return MONTH_LABELS[Number(month.slice(5)) - 1] ?? month;
+}
+
+function onMonth(spans: EconomySpan[], month: string, match: (span: EconomySpan) => boolean) {
+  return spans.some((span) => match(span) && spanCovers(span, month));
+}
+
+function CashForm({
+  month,
+  hidden,
+  entries,
+  onAdd,
+  onRemove,
+}: {
+  month: string;
+  hidden: boolean;
+  entries: EconomyEntry[];
+  onAdd: (input: {
+    month: string;
+    kind: EconomyKind;
+    amount: number;
+    source: string;
+    goal_id: string | null;
+    note: string;
+  }) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [kind, setKind] = useState<EconomyKind>("income");
+  const [amount, setAmount] = useState("");
+  const [source, setSource] = useState("");
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value <= 0) return;
+    onAdd({
+      month,
+      kind,
+      amount: value,
+      source,
+      goal_id: null,
+      note: "",
+    });
+    setAmount("");
+    setSource("");
+  };
+
+  return (
+    <>
+      <form onSubmit={submit} className="grid gap-2">
+        <div
+          className="flex rounded-md border border-border p-0.5"
+          role="group"
+          aria-label="Money kind"
+        >
+          <button
+            type="button"
+            aria-pressed={kind === "income"}
+            onClick={() => setKind("income")}
+            className={cn(
+              "flex-1 rounded-sm px-2 py-1 text-xs",
+              kind === "income" ? "bg-accent font-medium" : "text-muted-foreground",
+            )}
+          >
+            Earned
+          </button>
+          <button
+            type="button"
+            aria-pressed={kind === "expense"}
+            onClick={() => setKind("expense")}
+            className={cn(
+              "flex-1 rounded-sm px-2 py-1 text-xs",
+              kind === "expense" ? "bg-accent font-medium" : "text-muted-foreground",
+            )}
+          >
+            Spent
+          </button>
+        </div>
+        <Input
+          type="number"
+          min="0.01"
+          step="0.01"
+          inputMode="decimal"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          placeholder="Amount"
+          aria-label="Amount"
+          disabled={hidden}
+        />
+        <Input
+          value={source}
+          maxLength={ECONOMY_SOURCE_MAX}
+          onChange={(event) => setSource(event.target.value)}
+          placeholder="Source"
+          aria-label="Source"
+          disabled={hidden}
+        />
+        <button
+          type="submit"
+          disabled={hidden}
+          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent"
+        >
+          Add for {monthLabel(month)}
+        </button>
+      </form>
+      <ul className="grid max-h-[22vh] gap-1 overflow-auto">
+        {entries.map((entry) => (
+          <li key={entry.id} className="flex items-center gap-2 text-xs">
+            <span className="min-w-0 flex-1 truncate">
+              {entry.kind === "income" ? "Earned" : "Spent"}{" "}
+              {hidden ? "••" : formatMoney(entry.amount)}
+              {entry.source ? ` · ${entry.source}` : ""}
+            </span>
+            <button
+              type="button"
+              aria-label={`Remove ${entry.kind} ${entry.amount}`}
+              onClick={() => onRemove(entry.id)}
+              className="rounded-sm p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
+          </li>
+        ))}
+        {entries.length === 0 && (
+          <li className="text-xs text-muted-foreground">
+            No money logged for {monthLabel(month)} yet.
+          </li>
+        )}
+      </ul>
+    </>
+  );
+}
+
+function CashNote({
+  month,
+  entries,
+  hidden,
+  onAdd,
+  onRemove,
+}: {
+  month: string;
+  entries: EconomyEntry[];
+  hidden: boolean;
+  onAdd: (input: {
+    month: string;
+    kind: EconomyKind;
+    amount: number;
+    source: string;
+    goal_id: string | null;
+    note: string;
+  }) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const totals = monthMoney(entries, month);
+  const monthEntries = entries.filter((entry) => entry.month === month);
+
+  return (
+    <div className="index-card sticky-note overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-2.5">
+        <div className="flex items-center gap-1">
+          <NoteChevron open={open} label="Cash" onToggle={() => setOpen((value) => !value)} />
+          <h2 className="text-sm font-medium">Cash</h2>
+        </div>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {monthLabel(month).slice(0, 3)} · {hidden ? "••" : formatMoney(totals.net)}
+        </span>
+      </div>
+      {open && (
+        <div className="grid gap-3 px-3 pb-3">
+          <CashTotals totals={totals} hidden={hidden} />
+          <CashForm
+            month={month}
+            hidden={hidden}
+            entries={monthEntries}
+            onAdd={onAdd}
+            onRemove={onRemove}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -438,6 +1031,7 @@ function NoteChevron({
 }
 
 function ProjectNote({
+  month,
   goals,
   spans,
   onDragStart,
@@ -445,8 +1039,9 @@ function ProjectNote({
   onRemoveSpan,
   onAdd,
 }: {
+  month: string;
   goals: { id: string; title: string }[];
-  spans: { goal_id: string | null }[];
+  spans: EconomySpan[];
   onDragStart: (item: RingDrag) => void;
   onDragEnd: () => void;
   onRemoveSpan: (goalId: string) => void;
@@ -454,7 +1049,7 @@ function ProjectNote({
 }) {
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -472,13 +1067,16 @@ function ProjectNote({
           <NoteChevron open={open} label="Projects" onToggle={() => setOpen((value) => !value)} />
           <h2 className="text-sm font-medium">Projects</h2>
         </div>
-        <span className="font-mono text-[11px] text-muted-foreground">{goals.length}</span>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {monthLabel(month).slice(0, 3)} ·{" "}
+          {goals.filter((goal) => onMonth(spans, month, (span) => span.goal_id === goal.id)).length}
+        </span>
       </div>
       {open && (
         <>
           <ul className="max-h-[28vh] overflow-auto px-1 pb-1">
             {goals.map((goal) => {
-              const placed = spans.some((item) => item.goal_id === goal.id);
+              const placed = onMonth(spans, month, (span) => span.goal_id === goal.id);
               return (
                 <li
                   key={goal.id}
@@ -524,6 +1122,7 @@ function ProjectNote({
               <Input
                 autoFocus
                 value={draft}
+                maxLength={GOAL_TITLE_MAX}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="name"
                 aria-label="Project name"
@@ -545,19 +1144,21 @@ function ProjectNote({
 }
 
 function GoalNote({
+  month,
   goals,
   spans,
   onDragStart,
   onDragEnd,
   onRemoveSpan,
 }: {
+  month: string;
   goals: { id: string; title: string }[];
-  spans: { goal_id: string | null }[];
+  spans: EconomySpan[];
   onDragStart: (item: RingDrag) => void;
   onDragEnd: () => void;
   onRemoveSpan: (goalId: string) => void;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   return (
     <div className="index-card sticky-note overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2.5">
@@ -565,12 +1166,15 @@ function GoalNote({
           <NoteChevron open={open} label="Goals" onToggle={() => setOpen((value) => !value)} />
           <h2 className="text-sm font-medium">Goals</h2>
         </div>
-        <span className="font-mono text-[11px] text-muted-foreground">{goals.length}</span>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {monthLabel(month).slice(0, 3)} ·{" "}
+          {goals.filter((goal) => onMonth(spans, month, (span) => span.goal_id === goal.id)).length}
+        </span>
       </div>
       {open && (
         <ul className="max-h-[28vh] overflow-auto px-1 pb-1">
           {goals.map((goal) => {
-            const placed = spans.some((item) => item.goal_id === goal.id);
+            const placed = onMonth(spans, month, (span) => span.goal_id === goal.id);
             return (
               <li
                 key={goal.id}
@@ -616,6 +1220,7 @@ function GoalNote({
 }
 
 function PeopleNote({
+  month,
   people,
   groups,
   spans,
@@ -623,13 +1228,14 @@ function PeopleNote({
   onDragEnd,
   onRemoveSpan,
 }: {
+  month: string;
   people: {
     id: string;
     name: string;
     group_id: string | null;
   }[];
   groups: { id: string; name: string; color: number }[];
-  spans: { person_id: string | null }[];
+  spans: EconomySpan[];
   onDragStart: (item: RingDrag) => void;
   onDragEnd: () => void;
   onRemoveSpan: (personId: string) => void;
@@ -637,7 +1243,7 @@ function PeopleNote({
   const redact = useRedact();
   const orbitName = redact.title(ORBIT_NAME);
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | "orbit" | null>(null);
   const needle = query.replace(/\s+/g, " ").trim().toLowerCase();
   const orbit = people.filter((person) => !person.group_id);
@@ -677,13 +1283,20 @@ function PeopleNote({
             <h2 className="text-sm font-medium">People</h2>
           )}
         </div>
-        <span className="font-mono text-[11px] text-muted-foreground">{people.length}</span>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {monthLabel(month).slice(0, 3)} ·{" "}
+          {
+            people.filter((person) => onMonth(spans, month, (span) => span.person_id === person.id))
+              .length
+          }
+        </span>
       </div>
       {open && (
         <>
           <div className="border-t border-border px-3 py-2">
             <Input
               value={query}
+              maxLength={SEARCH_MAX}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search groups or names"
               aria-label="Search groups or names"
@@ -697,7 +1310,7 @@ function PeopleNote({
                     <PersonRow
                       key={person.id}
                       person={person}
-                      placed={spans.some((span) => span.person_id === person.id)}
+                      placed={onMonth(spans, month, (span) => span.person_id === person.id)}
                       onDragStart={onDragStart}
                       onDragEnd={onDragEnd}
                       onRemoveSpan={onRemoveSpan}
@@ -742,7 +1355,7 @@ function PeopleNote({
                 <PersonRow
                   key={`search-${person.id}`}
                   person={person}
-                  placed={spans.some((span) => span.person_id === person.id)}
+                  placed={onMonth(spans, month, (span) => span.person_id === person.id)}
                   onDragStart={onDragStart}
                   onDragEnd={onDragEnd}
                   onRemoveSpan={onRemoveSpan}

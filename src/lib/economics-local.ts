@@ -4,7 +4,15 @@ import type {
   EconomyProfile,
   EconomySpan,
 } from "@/lib/core/economics";
-import { EMPTY_PROFILE, cleanAmount, cleanSource, spanKey } from "@/lib/core/economics";
+import { ECONOMY_NOTE_MAX, ECONOMY_SOURCE_MAX } from "@/lib/core/limits";
+import {
+  EMPTY_PROFILE,
+  cleanAmount,
+  cleanMonthValue,
+  cleanSource,
+  cleanYearNote,
+  spanKey,
+} from "@/lib/core/economics";
 import { isMonth } from "@/lib/core/world";
 
 const KEY = "satellite-economics-v1";
@@ -13,10 +21,51 @@ interface LocalState {
   entries: EconomyEntry[];
   spans: EconomySpan[];
   profile: EconomyProfile;
+  yearNotes: Record<string, string>;
+  monthNotes: Record<string, string>;
+  monthValues: Record<string, string>;
 }
 
 function empty(): LocalState {
-  return { entries: [], spans: [], profile: { ...EMPTY_PROFILE } };
+  return {
+    entries: [],
+    spans: [],
+    profile: { ...EMPTY_PROFILE },
+    yearNotes: {},
+    monthNotes: {},
+    monthValues: {},
+  };
+}
+
+function readYearNotes(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object") return {};
+  const notes: Record<string, string> = {};
+  for (const [year, note] of Object.entries(value as Record<string, unknown>)) {
+    if (!/^\d{4}$/.test(year) || typeof note !== "string") continue;
+    notes[year] = cleanYearNote(note);
+  }
+  return notes;
+}
+
+function readMonthNotes(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object") return {};
+  const notes: Record<string, string> = {};
+  for (const [month, note] of Object.entries(value as Record<string, unknown>)) {
+    if (!isMonth(month) || typeof note !== "string") continue;
+    notes[month] = cleanYearNote(note);
+  }
+  return notes;
+}
+
+function readMonthValues(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object") return {};
+  const values: Record<string, string> = {};
+  for (const [month, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (!isMonth(month) || typeof entry !== "string") continue;
+    const stored = entry.slice(0, ECONOMY_SOURCE_MAX);
+    if (cleanMonthValue(stored)) values[month] = stored;
+  }
+  return values;
 }
 
 function read(): LocalState {
@@ -34,6 +83,9 @@ function read(): LocalState {
           }))
         : [],
       profile: parsed.profile ? { ...EMPTY_PROFILE, ...parsed.profile } : { ...EMPTY_PROFILE },
+      yearNotes: readYearNotes(parsed.yearNotes),
+      monthNotes: readMonthNotes(parsed.monthNotes),
+      monthValues: readMonthValues(parsed.monthValues),
     };
   } catch {
     return empty();
@@ -72,7 +124,7 @@ export function localAddEntry(input: EconomyEntryInput): EconomyEntry {
     amount: cleanAmount(input.amount),
     source: cleanSource(input.source),
     goal_id: input.goal_id,
-    note: input.note.trim().slice(0, 400),
+    note: input.note.trim().slice(0, ECONOMY_NOTE_MAX),
     created_at: new Date().toISOString(),
   };
   const state = read();
@@ -112,4 +164,45 @@ export function localRemoveSpan(key: string) {
   const state = read();
   state.spans = state.spans.filter((span) => spanKey(span) !== key && span.goal_id !== key);
   write(state);
+}
+
+export function localGetYearNote(year: number): string {
+  return read().yearNotes[String(year)] ?? "";
+}
+
+export function localSaveYearNote(year: number, note: string): string {
+  const state = read();
+  const cleaned = cleanYearNote(note);
+  if (cleaned) state.yearNotes[String(year)] = cleaned;
+  else delete state.yearNotes[String(year)];
+  write(state);
+  return cleaned;
+}
+
+export function localGetMonthNote(month: string): string {
+  return read().monthNotes[month] ?? "";
+}
+
+export function localSaveMonthNote(month: string, note: string): string {
+  if (!isMonth(month)) throw new Error("Pick a month for that note.");
+  const state = read();
+  const cleaned = cleanYearNote(note);
+  if (cleaned) state.monthNotes[month] = cleaned;
+  else delete state.monthNotes[month];
+  write(state);
+  return cleaned;
+}
+
+export function localGetMonthValue(month: string): string {
+  return read().monthValues[month] ?? "";
+}
+
+export function localSaveMonthValue(month: string, value: string): string {
+  if (!isMonth(month)) throw new Error("Pick a month for that value.");
+  const state = read();
+  const stored = value.slice(0, ECONOMY_SOURCE_MAX);
+  if (cleanMonthValue(stored)) state.monthValues[month] = stored;
+  else delete state.monthValues[month];
+  write(state);
+  return stored;
 }

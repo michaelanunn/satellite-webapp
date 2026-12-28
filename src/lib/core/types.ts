@@ -1,5 +1,7 @@
 // Domain model shared by every client (web today, Expo later). No DOM or React here.
 
+import { TAG_MAX } from "./limits";
+
 export const LANES = ["cofounder", "sales", "industry", "dating", "social", "family"] as const;
 export type Lane = (typeof LANES)[number];
 
@@ -173,7 +175,7 @@ export function clampEnergy(n: number): number {
 }
 
 export function normalizeTag(raw: string): string {
-  return raw.toLowerCase().replace(/\s+/g, " ").trim().slice(0, 40);
+  return raw.toLowerCase().replace(/\s+/g, " ").trim().slice(0, TAG_MAX);
 }
 
 export function normalizeTags(raw: readonly string[]): string[] {

@@ -1,3 +1,4 @@
+import { NEXT_ACTION_MAX } from "@/lib/core/limits";
 import {
   clampEnergy,
   isKind,
@@ -37,7 +38,7 @@ function cleanInput(input: InteractionInput) {
     raw_notes: input.raw_notes.trim().slice(0, 20000),
     energy_delta: clampEnergy(input.energy_delta),
     self_betrayal_flag: input.self_betrayal_flag,
-    next_action: input.next_action.trim().slice(0, 2000),
+    next_action: input.next_action.trim().slice(0, NEXT_ACTION_MAX),
     friction_tags: normalizeTags(input.friction_tags),
   };
 }

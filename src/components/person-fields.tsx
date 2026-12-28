@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TagInput } from "@/components/tag-input";
+import { PERSON_CITY_MAX, PERSON_HANDLE_MAX, PERSON_NAME_MAX } from "@/lib/core/limits";
 import {
   LANES,
   LANE_LABELS,
@@ -42,7 +43,7 @@ export function PersonFields({ idPrefix, value, onChange, showName = true }: Pro
           required
           autoFocus
           autoComplete="off"
-          maxLength={200}
+          maxLength={PERSON_NAME_MAX}
           value={value.name}
           placeholder="Name"
           onChange={(e) => set("name", e.target.value)}
@@ -53,7 +54,7 @@ export function PersonFields({ idPrefix, value, onChange, showName = true }: Pro
         <Label htmlFor={`${idPrefix}-handle`}>Handle / alias</Label>
         <Input
           id={`${idPrefix}-handle`}
-          maxLength={200}
+          maxLength={PERSON_HANDLE_MAX}
           value={value.handle}
           onChange={(e) => set("handle", e.target.value)}
           className="bg-card"
@@ -63,7 +64,7 @@ export function PersonFields({ idPrefix, value, onChange, showName = true }: Pro
         <Label htmlFor={`${idPrefix}-city`}>City / origin</Label>
         <Input
           id={`${idPrefix}-city`}
-          maxLength={200}
+          maxLength={PERSON_CITY_MAX}
           value={value.city}
           onChange={(e) => set("city", e.target.value)}
           className="bg-card"

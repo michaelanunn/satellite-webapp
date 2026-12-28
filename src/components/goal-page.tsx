@@ -22,6 +22,7 @@ import { useAutosave } from "@/hooks/use-autosave";
 import { useRedact } from "@/hooks/use-redact";
 import { supabase } from "@/integrations/supabase/client";
 import { createGoal, setGoalImage, updateGoal } from "@/lib/api/goals";
+import { GOAL_TITLE_MAX } from "@/lib/core/limits";
 import { projectSpanProblem } from "@/lib/core/project-dates";
 import { createProject, updateProject } from "@/lib/projects-local";
 import { createPerson } from "@/lib/api/people";
@@ -227,7 +228,7 @@ export function GoalPage({
           aria-label={label}
           required
           autoFocus
-          maxLength={200}
+          maxLength={GOAL_TITLE_MAX}
           autoComplete="off"
           value={redact.on ? redact.title(title) : title}
           disabled={redact.on}
@@ -367,6 +368,7 @@ function NamesField({
     <div className="relative">
       <input
         id="goal-with"
+        maxLength={4000}
         role="combobox"
         aria-expanded={options.length > 0}
         aria-controls="goal-with-options"

@@ -23,10 +23,10 @@ export interface GoalThought {
   position: number;
 }
 
-export const THOUGHT_MAX = 1000;
-export const QUOTE_MAX = 1000;
-export const QUOTE_AUTHOR_MAX = 200;
-export const GOAL_THOUGHT_MAX = 2000;
+export const THOUGHT_MAX = 4000;
+export const QUOTE_MAX = 4000;
+export const QUOTE_AUTHOR_MAX = 400;
+export const GOAL_THOUGHT_MAX = 8000;
 export const GROUP_DESCRIPTION_MAX = 4000;
 /** The notes page is stored as one document; this caps its size as text. */
 export const NOTES_DOC_MAX = 350_000;

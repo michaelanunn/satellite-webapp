@@ -6,34 +6,108 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+Version 0.1.0 will have
+
+- Main dashboard refactor to add a new global section
+- to add a 3d city, global opportunities page inspired by pja.fyi,
+- 
+
+satelite/
+├── src/
+│   ├── components/          <-- split view to choose whether to enter personal or business world.
+│   │   ├── personal/        <-- Only current directory
+│   │   │          ├── home.tsx
+│   │   │          ├── relationships.tsx
+│   │   │          ├── projects.tsx
+│   │   │          ├── world.tsx
+│   │   │          ├── economics.tsx
+│   │   │          ├── Quantifiedself.tsx
+│   │   │          └── imagery.tsx    
+│   │   ├── opportunities/   <-- Inspiration drawn from https://world.pja.fyi (Living world), willl be 
+│   │   │               └── index/
+│   │   │                       ├── personal.tsx (the fantasy world, the desires and goals people world, the inside of the mind)
+│   │   │                       └── business.tsx  (the global world with tangible numbers, the laws of physics)
+
+
+## [Unreleased]
+
+Version 0.0.4 will have
+
+- 3D spatial WASD walkable visualization of memories on the Imagery page, with beautiful imagery
+- City like view of personal economy ecosystem
+- stripe integration for economics page
+
+
+## [0.0.3] - 12-28-2026
+
 Version 0.0.3 will have
+
 - landing page version 3, right now it is AI bare bones
-- 3D visualization of memories on the Imagery page
-- Improvement on aesthetics for the rings on the economics page, improve aesthetics of stackable slime projects
-- Track tangible cashflow / impact associated with projects on the economics page
+- Improvement on aesthetics for the rings on the economics page, improvement on navigation, scrollability
+- Track tangible cashflow of cash earned / spent + impact associated with projects on the economics page
 
+### Added
 
+- Quantified Self has a Journal tab with a long writing space for the day
+- Economics years open on the right, with notes for that year
+- Economics month popups have notes and cash you can type and edit
+- Economics month notes include a Rockefeller: Fully focus on one priority line
+- Economics months stay clickable when a project or person span covers them
+- Economics has a top-left filter for picking the first year
+- Economics has a Cash sticky note for money earned and money spent
+
+### Changed
+
+- Economics left notes start condensed, and a year page closes when you click away
+- Economics selected month is easier to see on the year rings
+- Hovering a year on Economics and scrolling changes the focus year, with a lighter, reversed wheel
+- Hovering a month on Economics and scrolling moves the active month, and Cash, Projects, Goals, and People follow that month
+- Landing goal circles are smaller
+- Relationships landing label uses the sans typeface
+- Landing relationship groups are smaller, and Hamumu sits in the Makers circle
+- Shockinator sits in the Carnival circle on the landing World preview
+- Landing section labels use the display typeface
+- Economics year rings show project and person spans as clean bands
+- Quantified Self sleep is logged from bedtime to waking
+- Text inputs accept longer names, titles, notes, and log lines
+- Quantified Self opens on the day view
+- Landing World preview is interactive: drag the spheres and clusters
+- Landing demo is seeded with more Growtopia characters
+- Mobile header, safe areas, and page loading for iOS
+
+### Fixed
+
+- Economics rings keep November and December in the first quadrant
+- Economics rings stay visible on small screens
 
 ## [0.0.2] - 2026-12-25
+
 Added the new economics, Quantified self and Imagery tab
 
 note, the economics page is not functional in this version, and it will be available in 0.0.3
-### Added 
+
+### Added
 
 #### Landing page 0/7
+
 - Version two of landing page, added snapshots of product filled with growtopia game characters and events
+
 #### Home page 1/7
-- added a + button that is an instant add thought person. Works by pressing the + button → search a name → add a thought. 
+
+- added a + button that is an instant add thought person. Works by pressing the + button → search a name → add a thought.
 
 #### Projects page 3/7
-- change the goals name to projects and the tab, and the slug too. 
 
-- i want the changing of goals and emojis to change instantly without having to press save goals. 
+- change the goals name to projects and the tab, and the slug too.
+
+- i want the changing of goals and emojis to change instantly without having to press save goals.
 - added a project management section, similar to devops ongoing projects
 - middle section instead of sticky notes will be the project management
 - and at the very bottom we will have the sticky note page (as existing)
 
 #### World page 4/7
+
 - I want a filter icon for the World page, I want to be able to hide certain relationship groups, and certain goals. the same icon that was present on the relationships page
 
 - change symbol→I also want you to change paint terrain to just paint icon, same for rings but just use a different icon for it. But essentially leave it as a icon only.
@@ -42,10 +116,9 @@ note, the economics page is not functional in this version, and it will be avail
 #### Economics page 5/7
 
 - Stacked 3D year rings, with a year slider on the right
-
 - Click a month to select it; scroll to change the focus year; Shift-scroll to move month by month
 - Manual income and expense entry, optionally tied to a project
-Left rail lists project names from Goals, with no emojis
+  Left rail lists project names from Goals, with no emojis
 - Drag a project onto a month, then use the month chips to stretch it; overlapping projects stack as colored slime, and a month with only one project stays at floor level
 - Left side should have projects, goals and people that are draggable onto rings
 - Right side has addable stats with no panel background
@@ -55,46 +128,49 @@ Left rail lists project names from Goals, with no emojis
 
 - Purpose: maintaining image, reputation, appearance and personal branding to others in life and internet
 
-- By: Tracking  healthy sleep, mood, health, <u>appearance,</u> a good friend, linkedin followers i have month over month, people met a month,
+- By: Tracking healthy sleep, mood, health, <u>appearance,</u> a good friend, linkedin followers i have month over month, people met a month,
 
 - Through: Keepiing accountability by logging a what i do consciously entry every day, building habits etc., quantifiable goals like certain actions every day eg sleep at 10 pm, wake up at 6 am, makeup everyday, logging everything you eat everyday, pages of books read a day. More for long term habits over short term spurts.
 
-
 #### Imagery page 7/7
-- replica of relationship page but meant for storing memories, grouped by category. 
+
+- replica of relationship page but meant for storing memories, grouped by category.
 - Purpose: to acheive goals and make future goals seem as attainable as past goals achieved. And as a reminder that you have achieved your goals before. Psychocybernetic-esque goal director.
 
 ### Fixed
+
 - changed Goals tab to be called Projects
 - added agents.md to git ignore
 - erased roadmap.md
-- fixed hidden card mechanism. the hidden view should hide the category of relationships, the name of the projects but not the names of the people involved. The description and notes of projects should also be hidden. 
+- fixed hidden card mechanism. the hidden view should hide the category of relationships, the name of the projects but not the names of the people involved. The description and notes of projects should also be hidden.
 - fixed the start date logging on projects page
-
 
 ## [0.0.1] - 2026-12-12 to 2026-12-24
 
 Going from idea to initial MVP / prototype. Prototyping happened across multiple days, evolving from **Index Cards** into **Satellite** with rapid iteration, schema changes, and fixes between commits.
 
 ### Overview & Navigation
-- Renamed app from **Index Cards** to **Satellite** 
+
+- Renamed app from **Index Cards** to **Satellite**
 - Four top navigation tabs: **Home | Relationships | Goals | World**.
 - Private / Redacted view toggle (`useRedact()
-- Streamlined navigation by removing **Queue**, 
-- Added Vercel hosting 
+- Streamlined navigation by removing **Queue**,
+- Added Vercel hosting
 
 ### Added
 
 #### Authentication, Backend & Migration
+
 - Email/password sign-in and password reset flow.
 - Migrated Google OAuth from Lovable-managed auth to direct Supabase Google OAuth
-- Full Postgres schema across 8 ordered migrations 
+- Full Postgres schema across 8 ordered migrations
+
 #### Home
+
 - Person of the day: randomly chosen daily contact
 - Thought tracker for next conversation
 - Inspiration: Bill Clinton logged people's names, contact details, backgrounds, and notes from conversations (amassing ~10,000 contacts that came useful for his presidential election.)
 - Quotes section, started blank, below are 4 template quotes you may choose to add:
-
 
 ```text
 i am only interested in playing long term games with long term people.
@@ -104,19 +180,23 @@ Integrity, Intelligence and Energy. But do not hire if they lack the first one.
 - Warren buffets advice for finding a business partner
 
 finding business partner → find the best possible → don’t go and marry the first person you see.
-- Peter Thiel 
+- Peter Thiel
 
 Nothing is more expensive than something free
 - Japanese Proverb
 
 ```
+
 #### Relationships
+
 Added the relationships page
+
 #### Projects
+
 Added the Projects page
+
 #### World
+
 Added the World page
 
-
 [0.0.1]: https://github.com/michealanunn/satellite/releases/tag/v0.0.1
-

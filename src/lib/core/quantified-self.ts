@@ -1,11 +1,18 @@
+import { QUANTIFIED_JOURNAL_MAX, QUANTIFIED_LINE_MAX } from "./limits";
+
+export { QUANTIFIED_JOURNAL_MAX, QUANTIFIED_LINE_MAX };
+
 export interface QuantifiedDay {
   date: string;
   food: string[];
   actions: string[];
   milestones: string[];
   sleepHours: number | null;
+  sleepBed: string;
+  sleepWake: string;
   mood: string;
   appearance: string;
+  journal: string;
 }
 
 export function emptyDay(date: string): QuantifiedDay {
@@ -15,13 +22,49 @@ export function emptyDay(date: string): QuantifiedDay {
     actions: [],
     milestones: [],
     sleepHours: null,
+    sleepBed: "",
+    sleepWake: "",
     mood: "",
     appearance: "",
+    journal: "",
   };
 }
 
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function cleanTime(value: string): string {
+  return TIME.test(value) ? value : "";
+}
+
+/** Hours from bedtime to waking, wrapping past midnight. */
+export function sleepHoursBetween(bed: string, wake: string): number | null {
+  const start = cleanTime(bed);
+  const end = cleanTime(wake);
+  if (!start || !end) return null;
+  const [bedH, bedM] = start.split(":").map(Number);
+  const [wakeH, wakeM] = end.split(":").map(Number);
+  let minutes = (wakeH ?? 0) * 60 + (wakeM ?? 0) - ((bedH ?? 0) * 60 + (bedM ?? 0));
+  if (minutes < 0) minutes += 24 * 60;
+  return Math.round((minutes / 60) * 10) / 10;
+}
+
+export function sleepLabel(day: QuantifiedDay): string | null {
+  if (day.sleepBed && day.sleepWake) {
+    const hours = sleepHoursBetween(day.sleepBed, day.sleepWake);
+    return hours == null
+      ? `${day.sleepBed}–${day.sleepWake}`
+      : `${day.sleepBed}–${day.sleepWake} · ${hours}h`;
+  }
+  if (day.sleepHours != null) return `${day.sleepHours}h sleep`;
+  return null;
+}
+
 export function cleanLine(value: string): string {
-  return value.replace(/\s+/g, " ").trim().slice(0, 200);
+  return value.replace(/\s+/g, " ").trim().slice(0, QUANTIFIED_LINE_MAX);
+}
+
+export function cleanJournal(value: string): string {
+  return value.replace(/\r\n/g, "\n").slice(0, QUANTIFIED_JOURNAL_MAX);
 }
 
 /** Monday-start week containing `iso`, as seven YYYY-MM-DD dates. */
