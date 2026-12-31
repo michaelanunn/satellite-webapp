@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Adding a dashed list of names to a relationship group, such as "- person a", adds each person
+
 Version 0.1.0 will have
 
 - Main dashboard refactor to add a new global section

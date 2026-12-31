@@ -1,6 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { GripVertical, NotebookPen, Palette, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardFilter } from "@/components/card-filter";
@@ -34,6 +42,7 @@ import {
   ORBIT_KEY,
   moveNote,
   orderNotes,
+  splitPastedNames,
   type Group,
   type Settings,
 } from "@/lib/core/world";
@@ -236,7 +245,7 @@ function RelationshipsPage() {
       // Keep normal text undo while typing; after Enter the empty name box can undo its add.
       if (target instanceof HTMLElement) {
         if (target.isContentEditable || target.closest('[role="dialog"]')) return;
-        if (target instanceof HTMLTextAreaElement) return;
+        if (target instanceof HTMLTextAreaElement && target.value !== "") return;
         if (target instanceof HTMLInputElement && target.value !== "") return;
       }
       if (!addedNames.current.length || addName.isPending || undoName.isPending) return;
@@ -472,11 +481,32 @@ function Note({
   const cancelHold = () => clearTimeout(hold.current);
   useEffect(() => cancelHold, []);
 
+  const addNames = (raw: string) => {
+    const names = splitPastedNames(raw);
+    if (!names.length || busy) return;
+    for (const next of names) onAdd(next);
+    setName("");
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || busy) return;
-    onAdd(name.trim());
-    setName("");
+    addNames(name);
+  };
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = e.clipboardData.getData("text/plain");
+    const names = splitPastedNames(pasted);
+    const multiline = /[\r\n]/.test(pasted);
+    if (!multiline && names.length <= 1 && (names[0] ?? "") === pasted.trim()) return;
+    e.preventDefault();
+    if (names.length <= 1) {
+      setName(names[0] ?? "");
+      return;
+    }
+    addNames(pasted);
+  };
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== "Enter" || e.shiftKey) return;
+    e.preventDefault();
+    addNames(name);
   };
   const carriesPerson = (e: DragEvent) =>
     e.dataTransfer.types.includes(DRAG_TYPE) || e.dataTransfer.types.includes(NOTE_DRAG_TYPE);
@@ -642,14 +672,17 @@ function Note({
         ))}
       </ul>
       <form onSubmit={submit} className="mt-1">
-        <input
+        <textarea
           aria-label={`Add a name to ${title}`}
           value={name}
-          maxLength={PERSON_NAME_MAX}
+          rows={Math.min(6, Math.max(1, name.split("\n").length))}
+          maxLength={PERSON_NAME_MAX * 20}
           autoComplete="off"
           onChange={(e) => setName(e.target.value)}
+          onPaste={onPaste}
+          onKeyDown={onKeyDown}
           placeholder="+ name"
-          className="w-full border-0 bg-transparent leading-5 outline-hidden placeholder:text-foreground/45 focus-visible:placeholder:text-foreground/70"
+          className="w-full resize-none border-0 bg-transparent leading-5 outline-hidden placeholder:text-foreground/45 focus-visible:placeholder:text-foreground/70"
         />
       </form>
     </section>

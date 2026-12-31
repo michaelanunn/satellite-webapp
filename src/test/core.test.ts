@@ -182,7 +182,13 @@ describe("helpers", () => {
   });
 });
 
-import { frictionProblem, nextBlobSize, splitNames, BLOB_START } from "@/lib/core/world";
+import {
+  frictionProblem,
+  nextBlobSize,
+  splitNames,
+  splitPastedNames,
+  BLOB_START,
+} from "@/lib/core/world";
 import { formatDay } from "@/lib/format";
 
 describe("world blobs", () => {
@@ -213,6 +219,28 @@ describe("dates and names", () => {
 
   it("splits a comma list of names without repeats", () => {
     expect(splitNames("Carl Perry,  ana , carl perry")).toEqual(["Carl Perry", "ana"]);
+  });
+
+  it("splits a pasted list of names onto separate lines", () => {
+    expect(splitPastedNames("- person a\n- person b\n- person c")).toEqual([
+      "person a",
+      "person b",
+      "person c",
+    ]);
+    expect(splitPastedNames("1. Ana\n2. Carl\n")).toEqual(["Ana", "Carl"]);
+    expect(splitPastedNames("• Ada\r\n• Alan")).toEqual(["Ada", "Alan"]);
+    expect(splitPastedNames("- person a - person b - person c")).toEqual([
+      "person a",
+      "person b",
+      "person c",
+    ]);
+    expect(splitPastedNames("- person a- person b- person c")).toEqual([
+      "person a",
+      "person b",
+      "person c",
+    ]);
+    expect(splitPastedNames("Anne-Marie")).toEqual(["Anne-Marie"]);
+    expect(splitPastedNames("Jean-Luc Picard")).toEqual(["Jean-Luc Picard"]);
   });
 });
 

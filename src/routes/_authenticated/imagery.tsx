@@ -1,5 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { GripVertical, Palette, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardFilter } from "@/components/card-filter";
@@ -18,7 +26,7 @@ import {
   type Memory,
   type MemoryGroup,
 } from "@/lib/core/imagery";
-import { GROUP_COLOR_ROW, moveNote, orderNotes } from "@/lib/core/world";
+import { GROUP_COLOR_ROW, moveNote, orderNotes, splitPastedNames } from "@/lib/core/world";
 import { NOTE_BG, noteInk, pick } from "@/lib/group-colors";
 import {
   createMemory,
@@ -316,11 +324,32 @@ function MemoryNote({
   const [over, setOver] = useState(false);
   const note = useRef<HTMLElement>(null);
 
+  const addLines = (raw: string) => {
+    const lines = splitPastedNames(raw);
+    if (!lines.length) return;
+    for (const next of lines) onAdd(next);
+    setLine("");
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!line.trim()) return;
-    onAdd(line.trim());
-    setLine("");
+    addLines(line);
+  };
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = event.clipboardData.getData("text/plain");
+    const lines = splitPastedNames(pasted);
+    const multiline = /[\r\n]/.test(pasted);
+    if (!multiline && lines.length <= 1 && (lines[0] ?? "") === pasted.trim()) return;
+    event.preventDefault();
+    if (lines.length <= 1) {
+      setLine(lines[0] ?? "");
+      return;
+    }
+    addLines(pasted);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    event.preventDefault();
+    addLines(line);
   };
   const carries = (event: DragEvent) =>
     event.dataTransfer.types.includes(MEMORY_DRAG) || event.dataTransfer.types.includes(NOTE_DRAG);
@@ -473,15 +502,18 @@ function MemoryNote({
         })}
       </ul>
       <form onSubmit={submit} className="mt-1">
-        <input
+        <textarea
           aria-label={`Add a memory to ${title}`}
           value={line}
-          maxLength={MEMORY_LINE_MAX}
+          rows={Math.min(6, Math.max(1, line.split("\n").length))}
+          maxLength={MEMORY_LINE_MAX * 20}
           autoComplete="off"
           disabled={redact.on}
           onChange={(event) => setLine(event.target.value)}
+          onPaste={onPaste}
+          onKeyDown={onKeyDown}
           placeholder="+ memory"
-          className="w-full border-0 bg-transparent leading-5 outline-hidden placeholder:text-foreground/45 focus-visible:placeholder:text-foreground/70"
+          className="w-full resize-none border-0 bg-transparent leading-5 outline-hidden placeholder:text-foreground/45 focus-visible:placeholder:text-foreground/70"
         />
       </form>
     </section>

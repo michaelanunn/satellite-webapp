@@ -121,6 +121,39 @@ export function splitNames(raw: string): string[] {
   return out;
 }
 
+/** Leading bullets or numbers from a pasted list, such as "- Ana" or "1. Ana". */
+const PASTED_LIST_PREFIX = /^\s*(?:[-*•–—]\s+|\d+[.)]\s+)/;
+/** Two or more list markers on one line, including a list whose line breaks were stripped. */
+const INLINE_LIST_MARKERS = /(?:^|\s)(?:[-*•–—]\s+|\d+[.)]\s+)/g;
+const INLINE_LIST_SPLIT = /(?:^|\s+)(?:[-*•–—]|\d+[.)])\s+/;
+/** Newlines stripped with no space after the dash: "- person a- person b". */
+const CRAMMED_DASH_LIST = /^[-*•–—]\s+\S[\s\S]*[^\s][-*•–—]\s+\S/;
+
+function cleanPastedName(raw: string): string {
+  return raw.replace(PASTED_LIST_PREFIX, "").replace(/\s+/g, " ").trim().slice(0, PERSON_NAME_MAX);
+}
+
+function splitInlineList(line: string): string[] {
+  const trimmed = line.trim();
+  if (!trimmed) return [];
+  const markers = trimmed.match(INLINE_LIST_MARKERS);
+  if (markers && markers.length >= 2) return trimmed.split(INLINE_LIST_SPLIT).filter(Boolean);
+  if (CRAMMED_DASH_LIST.test(trimmed)) return trimmed.split(/[-*•–—]\s+/).filter(Boolean);
+  return [trimmed];
+}
+
+/** Split a pasted block of names into one clean name per line. */
+export function splitPastedNames(raw: string): string[] {
+  const out: string[] = [];
+  for (const line of raw.replace(/\r\n?/g, "\n").split("\n")) {
+    for (const part of splitInlineList(line)) {
+      const name = cleanPastedName(part);
+      if (name && !out.some((n) => n.toLowerCase() === name.toLowerCase())) out.push(name);
+    }
+  }
+  return out;
+}
+
 const MONTH_NAMES = [
   "January",
   "February",
