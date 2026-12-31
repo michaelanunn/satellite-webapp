@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
+import { Route as AuthenticatedCompaniesRouteImport } from './routes/_authenticated/companies'
 import { Route as AuthenticatedDebriefRouteImport } from './routes/_authenticated/debrief'
 import { Route as AuthenticatedEconomicsRouteImport } from './routes/_authenticated/economics'
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
@@ -23,9 +25,14 @@ import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedQuantifiedSelfRouteImport } from './routes/_authenticated/quantified-self'
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedRelationshipsRouteImport } from './routes/_authenticated/relationships'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWorldRouteImport } from './routes/_authenticated/world'
 import { Route as AuthenticatedCardsIndexRouteImport } from './routes/_authenticated/cards.index'
 import { Route as AuthenticatedCardsPersonIdRouteImport } from './routes/_authenticated/cards.$personId'
+import { Route as AuthenticatedQuantifiedSelfIndexRouteImport } from './routes/_authenticated/quantified-self.index'
+import { Route as AuthenticatedQuantifiedSelfMacroRouteImport } from './routes/_authenticated/quantified-self.macro'
+import { Route as AuthenticatedQuantifiedSelfMicroRouteImport } from './routes/_authenticated/quantified-self.micro'
+import { Route as AuthenticatedWorkspacesWorkspaceIdRouteImport } from './routes/_authenticated/workspaces.$workspaceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +48,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -49,6 +61,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const AuthenticatedAuditRoute = AuthenticatedAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCompaniesRoute = AuthenticatedCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDebriefRoute = AuthenticatedDebriefRouteImport.update({
@@ -98,6 +115,11 @@ const AuthenticatedRelationshipsRoute =
     path: '/relationships',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWorldRoute = AuthenticatedWorldRouteImport.update({
   id: '/world',
   path: '/world',
@@ -114,70 +136,116 @@ const AuthenticatedCardsPersonIdRoute =
     path: '/cards/$personId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedQuantifiedSelfIndexRoute =
+  AuthenticatedQuantifiedSelfIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedQuantifiedSelfRoute,
+  } as any)
+const AuthenticatedQuantifiedSelfMacroRoute =
+  AuthenticatedQuantifiedSelfMacroRouteImport.update({
+    id: '/macro',
+    path: '/macro',
+    getParentRoute: () => AuthenticatedQuantifiedSelfRoute,
+  } as any)
+const AuthenticatedQuantifiedSelfMicroRoute =
+  AuthenticatedQuantifiedSelfMicroRouteImport.update({
+    id: '/micro',
+    path: '/micro',
+    getParentRoute: () => AuthenticatedQuantifiedSelfRoute,
+  } as any)
+const AuthenticatedWorkspacesWorkspaceIdRoute =
+  AuthenticatedWorkspacesWorkspaceIdRouteImport.update({
+    id: '/workspaces/$workspaceId',
+    path: '/workspaces/$workspaceId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/audit': typeof AuthenticatedAuditRoute
+  '/companies': typeof AuthenticatedCompaniesRoute
   '/debrief': typeof AuthenticatedDebriefRoute
   '/economics': typeof AuthenticatedEconomicsRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/home': typeof AuthenticatedHomeRoute
   '/imagery': typeof AuthenticatedImageryRoute
   '/projects': typeof AuthenticatedProjectsRoute
-  '/quantified-self': typeof AuthenticatedQuantifiedSelfRoute
+  '/quantified-self': typeof AuthenticatedQuantifiedSelfRouteWithChildren
   '/queue': typeof AuthenticatedQueueRoute
   '/relationships': typeof AuthenticatedRelationshipsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/world': typeof AuthenticatedWorldRoute
   '/cards/$personId': typeof AuthenticatedCardsPersonIdRoute
+  '/quantified-self/macro': typeof AuthenticatedQuantifiedSelfMacroRoute
+  '/quantified-self/micro': typeof AuthenticatedQuantifiedSelfMicroRoute
+  '/workspaces/$workspaceId': typeof AuthenticatedWorkspacesWorkspaceIdRoute
   '/cards/': typeof AuthenticatedCardsIndexRoute
+  '/quantified-self/': typeof AuthenticatedQuantifiedSelfIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/audit': typeof AuthenticatedAuditRoute
+  '/companies': typeof AuthenticatedCompaniesRoute
   '/debrief': typeof AuthenticatedDebriefRoute
   '/economics': typeof AuthenticatedEconomicsRoute
   '/goals': typeof AuthenticatedGoalsRoute
   '/home': typeof AuthenticatedHomeRoute
   '/imagery': typeof AuthenticatedImageryRoute
   '/projects': typeof AuthenticatedProjectsRoute
-  '/quantified-self': typeof AuthenticatedQuantifiedSelfRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/relationships': typeof AuthenticatedRelationshipsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/world': typeof AuthenticatedWorldRoute
   '/cards/$personId': typeof AuthenticatedCardsPersonIdRoute
+  '/quantified-self/macro': typeof AuthenticatedQuantifiedSelfMacroRoute
+  '/quantified-self/micro': typeof AuthenticatedQuantifiedSelfMicroRoute
+  '/workspaces/$workspaceId': typeof AuthenticatedWorkspacesWorkspaceIdRoute
   '/cards': typeof AuthenticatedCardsIndexRoute
+  '/quantified-self': typeof AuthenticatedQuantifiedSelfIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
+  '/_authenticated/companies': typeof AuthenticatedCompaniesRoute
   '/_authenticated/debrief': typeof AuthenticatedDebriefRoute
   '/_authenticated/economics': typeof AuthenticatedEconomicsRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/imagery': typeof AuthenticatedImageryRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
-  '/_authenticated/quantified-self': typeof AuthenticatedQuantifiedSelfRoute
+  '/_authenticated/quantified-self': typeof AuthenticatedQuantifiedSelfRouteWithChildren
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/relationships': typeof AuthenticatedRelationshipsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/world': typeof AuthenticatedWorldRoute
   '/_authenticated/cards/$personId': typeof AuthenticatedCardsPersonIdRoute
+  '/_authenticated/quantified-self/macro': typeof AuthenticatedQuantifiedSelfMacroRoute
+  '/_authenticated/quantified-self/micro': typeof AuthenticatedQuantifiedSelfMicroRoute
+  '/_authenticated/workspaces/$workspaceId': typeof AuthenticatedWorkspacesWorkspaceIdRoute
   '/_authenticated/cards/': typeof AuthenticatedCardsIndexRoute
+  '/_authenticated/quantified-self/': typeof AuthenticatedQuantifiedSelfIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/onboarding'
     | '/reset-password'
     | '/audit'
+    | '/companies'
     | '/debrief'
     | '/economics'
     | '/goals'
@@ -187,34 +255,47 @@ export interface FileRouteTypes {
     | '/quantified-self'
     | '/queue'
     | '/relationships'
+    | '/settings'
     | '/world'
     | '/cards/$personId'
+    | '/quantified-self/macro'
+    | '/quantified-self/micro'
+    | '/workspaces/$workspaceId'
     | '/cards/'
+    | '/quantified-self/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/onboarding'
     | '/reset-password'
     | '/audit'
+    | '/companies'
     | '/debrief'
     | '/economics'
     | '/goals'
     | '/home'
     | '/imagery'
     | '/projects'
-    | '/quantified-self'
     | '/queue'
     | '/relationships'
+    | '/settings'
     | '/world'
     | '/cards/$personId'
+    | '/quantified-self/macro'
+    | '/quantified-self/micro'
+    | '/workspaces/$workspaceId'
     | '/cards'
+    | '/quantified-self'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/onboarding'
     | '/reset-password'
     | '/_authenticated/audit'
+    | '/_authenticated/companies'
     | '/_authenticated/debrief'
     | '/_authenticated/economics'
     | '/_authenticated/goals'
@@ -224,15 +305,21 @@ export interface FileRouteTypes {
     | '/_authenticated/quantified-self'
     | '/_authenticated/queue'
     | '/_authenticated/relationships'
+    | '/_authenticated/settings'
     | '/_authenticated/world'
     | '/_authenticated/cards/$personId'
+    | '/_authenticated/quantified-self/macro'
+    | '/_authenticated/quantified-self/micro'
+    | '/_authenticated/workspaces/$workspaceId'
     | '/_authenticated/cards/'
+    | '/_authenticated/quantified-self/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  OnboardingRoute: typeof OnboardingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
@@ -259,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -271,6 +365,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/audit'
       preLoaderRoute: typeof AuthenticatedAuditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/companies': {
+      id: '/_authenticated/companies'
+      path: '/companies'
+      fullPath: '/companies'
+      preLoaderRoute: typeof AuthenticatedCompaniesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/debrief': {
@@ -336,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelationshipsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/world': {
       id: '/_authenticated/world'
       path: '/world'
@@ -357,38 +465,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCardsPersonIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quantified-self/': {
+      id: '/_authenticated/quantified-self/'
+      path: '/'
+      fullPath: '/quantified-self/'
+      preLoaderRoute: typeof AuthenticatedQuantifiedSelfIndexRouteImport
+      parentRoute: typeof AuthenticatedQuantifiedSelfRoute
+    }
+    '/_authenticated/quantified-self/macro': {
+      id: '/_authenticated/quantified-self/macro'
+      path: '/macro'
+      fullPath: '/quantified-self/macro'
+      preLoaderRoute: typeof AuthenticatedQuantifiedSelfMacroRouteImport
+      parentRoute: typeof AuthenticatedQuantifiedSelfRoute
+    }
+    '/_authenticated/quantified-self/micro': {
+      id: '/_authenticated/quantified-self/micro'
+      path: '/micro'
+      fullPath: '/quantified-self/micro'
+      preLoaderRoute: typeof AuthenticatedQuantifiedSelfMicroRouteImport
+      parentRoute: typeof AuthenticatedQuantifiedSelfRoute
+    }
+    '/_authenticated/workspaces/$workspaceId': {
+      id: '/_authenticated/workspaces/$workspaceId'
+      path: '/workspaces/$workspaceId'
+      fullPath: '/workspaces/$workspaceId'
+      preLoaderRoute: typeof AuthenticatedWorkspacesWorkspaceIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedQuantifiedSelfRouteChildren {
+  AuthenticatedQuantifiedSelfMacroRoute: typeof AuthenticatedQuantifiedSelfMacroRoute
+  AuthenticatedQuantifiedSelfMicroRoute: typeof AuthenticatedQuantifiedSelfMicroRoute
+  AuthenticatedQuantifiedSelfIndexRoute: typeof AuthenticatedQuantifiedSelfIndexRoute
+}
+
+const AuthenticatedQuantifiedSelfRouteChildren: AuthenticatedQuantifiedSelfRouteChildren =
+  {
+    AuthenticatedQuantifiedSelfMacroRoute:
+      AuthenticatedQuantifiedSelfMacroRoute,
+    AuthenticatedQuantifiedSelfMicroRoute:
+      AuthenticatedQuantifiedSelfMicroRoute,
+    AuthenticatedQuantifiedSelfIndexRoute:
+      AuthenticatedQuantifiedSelfIndexRoute,
+  }
+
+const AuthenticatedQuantifiedSelfRouteWithChildren =
+  AuthenticatedQuantifiedSelfRoute._addFileChildren(
+    AuthenticatedQuantifiedSelfRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
+  AuthenticatedCompaniesRoute: typeof AuthenticatedCompaniesRoute
   AuthenticatedDebriefRoute: typeof AuthenticatedDebriefRoute
   AuthenticatedEconomicsRoute: typeof AuthenticatedEconomicsRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedImageryRoute: typeof AuthenticatedImageryRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
-  AuthenticatedQuantifiedSelfRoute: typeof AuthenticatedQuantifiedSelfRoute
+  AuthenticatedQuantifiedSelfRoute: typeof AuthenticatedQuantifiedSelfRouteWithChildren
   AuthenticatedQueueRoute: typeof AuthenticatedQueueRoute
   AuthenticatedRelationshipsRoute: typeof AuthenticatedRelationshipsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWorldRoute: typeof AuthenticatedWorldRoute
   AuthenticatedCardsPersonIdRoute: typeof AuthenticatedCardsPersonIdRoute
+  AuthenticatedWorkspacesWorkspaceIdRoute: typeof AuthenticatedWorkspacesWorkspaceIdRoute
   AuthenticatedCardsIndexRoute: typeof AuthenticatedCardsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
+  AuthenticatedCompaniesRoute: AuthenticatedCompaniesRoute,
   AuthenticatedDebriefRoute: AuthenticatedDebriefRoute,
   AuthenticatedEconomicsRoute: AuthenticatedEconomicsRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedImageryRoute: AuthenticatedImageryRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
-  AuthenticatedQuantifiedSelfRoute: AuthenticatedQuantifiedSelfRoute,
+  AuthenticatedQuantifiedSelfRoute:
+    AuthenticatedQuantifiedSelfRouteWithChildren,
   AuthenticatedQueueRoute: AuthenticatedQueueRoute,
   AuthenticatedRelationshipsRoute: AuthenticatedRelationshipsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWorldRoute: AuthenticatedWorldRoute,
   AuthenticatedCardsPersonIdRoute: AuthenticatedCardsPersonIdRoute,
+  AuthenticatedWorkspacesWorkspaceIdRoute:
+    AuthenticatedWorkspacesWorkspaceIdRoute,
   AuthenticatedCardsIndexRoute: AuthenticatedCardsIndexRoute,
 }
 
@@ -399,6 +564,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  OnboardingRoute: OnboardingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport

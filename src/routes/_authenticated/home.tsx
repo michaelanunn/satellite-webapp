@@ -64,9 +64,7 @@ function HomePage() {
       <h1 className="sr-only">Home</h1>
       {today && (
         <section aria-label="Person of the day" className="index-card mb-8 px-5 py-4">
-          <h2 className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            Person of the day
-          </h2>
+          <h2 className="text-sm text-muted-foreground">Person of the day</h2>
           <PersonName
             id={today.id}
             name={today.name}
@@ -108,7 +106,7 @@ function HomePage() {
                   {q.body}
                 </blockquote>
                 {q.author && (
-                  <figcaption className="mt-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                  <figcaption className="mt-3 text-sm text-muted-foreground">
                     — {q.author}
                   </figcaption>
                 )}

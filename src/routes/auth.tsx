@@ -86,9 +86,8 @@ function AuthPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4 py-12">
-      <Link to="/" className="mb-6 flex items-center justify-center gap-2">
-        <BrandMark className="size-8" />
-        <span className="font-display text-xl">Satellite</span>
+      <Link to="/" aria-label="Satellite" className="mb-6 flex items-center justify-center">
+        <BrandMark className="h-10 w-auto" />
       </Link>
       <div className="index-card p-6">
         <h1 className="font-display text-2xl">{title}</h1>

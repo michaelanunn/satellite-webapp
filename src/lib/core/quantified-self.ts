@@ -67,21 +67,34 @@ export function cleanJournal(value: string): string {
   return value.replace(/\r\n/g, "\n").slice(0, QUANTIFIED_JOURNAL_MAX);
 }
 
-/** Monday-start week containing `iso`, as seven YYYY-MM-DD dates. */
-export function weekDates(iso: string): string[] {
+function isoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function weekFrom(iso: string, startWeekday: number): string[] {
   const [year, month, day] = iso.split("-").map(Number);
   const date = new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1);
   const weekday = date.getDay();
-  const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
-  date.setDate(date.getDate() + mondayOffset);
+  const offset = (weekday - startWeekday + 7) % 7;
+  date.setDate(date.getDate() - offset);
   return Array.from({ length: 7 }, (_, index) => {
     const next = new Date(date);
     next.setDate(date.getDate() + index);
-    const y = next.getFullYear();
-    const m = String(next.getMonth() + 1).padStart(2, "0");
-    const d = String(next.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
+    return isoDate(next);
   });
+}
+
+/** Monday-start week containing `iso`, as seven YYYY-MM-DD dates. */
+export function weekDates(iso: string): string[] {
+  return weekFrom(iso, 1);
+}
+
+/** Sunday-start week containing `iso`, matching Apple Calendar in the US. */
+export function calendarWeekDates(iso: string): string[] {
+  return weekFrom(iso, 0);
 }
 
 export function shiftWeek(iso: string, delta: number): string {

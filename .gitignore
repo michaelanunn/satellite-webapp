@@ -36,3 +36,6 @@ dist-ssr
 tbd.md
 AGENTS.md
 
+native/calendar/calendar-week
+native/calendar/CalendarWeek.app
+

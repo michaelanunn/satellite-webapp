@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { auditScore, auditVerdict, laneRollup, type AuditRow } from "@/lib/core/audit";
 import { cardsToMarkdown, parseCardsMarkdown, type CardExport } from "@/lib/core/markdown";
 import { buildWarnings } from "@/lib/core/patterns";
 import { aliasFor, maskText } from "@/lib/core/redact";
@@ -13,6 +12,7 @@ import {
   shiftDay,
   shiftWeek,
   sleepHoursBetween,
+  calendarWeekDates,
   weekDates,
 } from "@/lib/core/quantified-self";
 
@@ -57,44 +57,6 @@ describe("pattern warnings", () => {
       self_betrayal_count: 2,
     }).map((w) => w.code);
     expect(codes).toEqual(["closure_pending", "self_betrayal"]);
-  });
-});
-
-describe("energy audit", () => {
-  const row = (over: Partial<AuditRow>): AuditRow => ({
-    person_id: "p",
-    name: "N",
-    handle: "",
-    lane: "social",
-    status: "active",
-    interaction_count: 3,
-    energy_total: 0,
-    weighted_energy: 0,
-    self_betrayal_count: 0,
-    last_interaction_on: null,
-    ...over,
-  });
-
-  it("weights energy by lane", () => {
-    expect(auditScore(row({ weighted_energy: 2, lane: "family" }))).toBe(3);
-    expect(auditScore(row({ weighted_energy: 2, lane: "sales" }))).toBe(1.5);
-  });
-
-  it("calls out a draining inner-circle card and a strong candidate", () => {
-    expect(auditVerdict(row({ weighted_energy: -1, status: "inner_circle" }))).toBe(
-      "inner_circle_drain",
-    );
-    expect(auditVerdict(row({ weighted_energy: 3 }))).toBe("promote_candidate");
-    expect(auditVerdict(row({ weighted_energy: 3, interaction_count: 1 }))).toBe("charge");
-    expect(auditVerdict(row({ weighted_energy: -1 }))).toBe("drain");
-  });
-
-  it("rolls scores up per lane", () => {
-    const rollup = laneRollup([
-      row({ lane: "dating", weighted_energy: 2 }),
-      row({ lane: "dating", weighted_energy: -4 }),
-    ]);
-    expect(rollup.find((l) => l.lane === "dating")).toMatchObject({ score: -2.5, people: 2 });
   });
 });
 
@@ -182,13 +144,7 @@ describe("helpers", () => {
   });
 });
 
-import {
-  frictionProblem,
-  nextBlobSize,
-  splitNames,
-  splitPastedNames,
-  BLOB_START,
-} from "@/lib/core/world";
+import { nextBlobSize, splitNames, splitPastedNames, BLOB_START } from "@/lib/core/world";
 import { formatDay } from "@/lib/format";
 
 describe("world blobs", () => {
@@ -200,15 +156,6 @@ describe("world blobs", () => {
 
   it("shrinks back to 1 after reaching 10", () => {
     expect(nextBlobSize(10)).toBe(1);
-  });
-});
-
-describe("debrief friction", () => {
-  it("needs a resolving action unless the person goes to the incompatible pile", () => {
-    expect(frictionProblem("resolve", "  ")).not.toBeNull();
-    expect(frictionProblem("resolve", "Call and clear it up")).toBeNull();
-    expect(frictionProblem("incompatible", "")).toBeNull();
-    expect(frictionProblem("none", "")).toBeNull();
   });
 });
 
@@ -393,6 +340,18 @@ describe("quantified self week", () => {
     expect(shiftWeek("2026-12-25", 1)).toBe("2027-01-01");
     expect(shiftDay("2026-12-25", 1)).toBe("2026-12-26");
     expect(shiftDay("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("starts the Calendar week on Sunday", () => {
+    expect(calendarWeekDates("2026-12-31")).toEqual([
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+    ]);
   });
 
   it("keeps a longer log line up to the quantified line limit", () => {

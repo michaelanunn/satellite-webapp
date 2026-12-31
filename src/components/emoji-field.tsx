@@ -11,10 +11,7 @@ const CELL = 38;
 
 const COMPONENTS: Partial<EmojiPickerListComponents> = {
   CategoryHeader: ({ category, ...props }) => (
-    <div
-      className="bg-card px-2 pt-2 pb-1 font-mono text-[11px] uppercase tracking-wide text-muted-foreground"
-      {...props}
-    >
+    <div className="bg-card px-2 pt-2 pb-1 text-xs text-muted-foreground" {...props}>
       {category.label}
     </div>
   ),

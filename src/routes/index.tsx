@@ -71,9 +71,8 @@ function Landing() {
       </a>
       <header className="sticky top-0 z-40 border-b border-white/10 bg-background/70 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5 sm:py-4">
-          <Link to="/" className="flex items-center gap-2">
-            <BrandMark className="size-7" />
-            <span className="font-display text-lg leading-none tracking-tight">Satellite</span>
+          <Link to="/" aria-label="Satellite" className="flex items-center">
+            <BrandMark className="h-8 w-auto" />
           </Link>
           <nav
             aria-label="Landing"
@@ -185,9 +184,8 @@ function Landing() {
 
       <footer className="relative z-10 border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <BrandMark className="size-5" />
-            <span className="font-display text-foreground">Satellite</span>
+          <div className="flex items-center">
+            <BrandMark className="h-6 w-auto" />
           </div>
           <Link to="/auth" className="hover:text-foreground">
             Sign in

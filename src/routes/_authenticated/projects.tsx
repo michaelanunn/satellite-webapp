@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { CardFilter } from "@/components/card-filter";
+import { CompaniesSection } from "@/components/companies-section";
 import { GoalCards } from "@/components/goal-cards";
 import { GoalPage } from "@/components/goal-page";
 import { GoalThoughtWall } from "@/components/goal-thought-wall";
@@ -116,6 +117,8 @@ function ProjectsPage() {
           onDelete={(id) => remove.mutate(id)}
         />
       </section>
+
+      <CompaniesSection />
 
       <GoalThoughtWall />
 

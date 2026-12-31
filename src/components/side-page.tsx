@@ -30,8 +30,10 @@ export function SidePage({
           if (!closeOnOutside) e.preventDefault();
         }}
         className={cn(
-          "top-[var(--shell-top,0px)] bottom-0 z-20 flex h-auto w-full flex-col gap-0 overflow-y-auto p-0 shadow-none sm:max-w-none data-[state=open]:animate-none data-[state=closed]:animate-none transition-none",
-          !fullWidth && "sm:w-1/2",
+          "top-[var(--shell-top,0px)] right-0 bottom-0 z-20 flex h-auto w-full flex-col gap-0 overflow-y-auto p-0 shadow-none sm:max-w-none data-[state=open]:animate-none data-[state=closed]:animate-none transition-none",
+          fullWidth
+            ? "left-[var(--shell-left,0px)] w-auto"
+            : "sm:w-[calc((100vw-var(--shell-left,0px))/2)]",
         )}
       >
         {children}

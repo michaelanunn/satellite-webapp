@@ -102,15 +102,6 @@ export function clusterLayout(
   return { size, points };
 }
 
-/** Friction in a debrief has two exits: resolve the problem, or the incompatible pile. */
-export type FrictionOutcome = "none" | "resolve" | "incompatible";
-
-export function frictionProblem(outcome: FrictionOutcome, nextAction: string): string | null {
-  if (outcome === "resolve" && !nextAction.trim())
-    return "Write the action that resolves the friction, or move them to the incompatible pile.";
-  return null;
-}
-
 /** Split "Carl Perry, Ana" into clean, unique names. */
 export function splitNames(raw: string): string[] {
   const out: string[] = [];

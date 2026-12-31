@@ -12,6 +12,7 @@ import {
 import { ChevronDown, ChevronLeft, GripVertical, ListFilter, X } from "lucide-react";
 import { toast } from "sonner";
 import { EconomicsRings, type RingDrag } from "@/components/economics-rings";
+import { EconomicsSpending } from "@/components/economics-spending";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,6 +60,7 @@ import {
   economyEntriesQuery,
   economyProfileQuery,
   economySpansQuery,
+  bankQuery,
   goalsQuery,
   groupsQuery,
 } from "@/lib/queries";
@@ -67,13 +69,15 @@ import { useRedact } from "@/hooks/use-redact";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 
+type EconomicsView = "spending" | "rings";
+
 export const Route = createFileRoute("/_authenticated/economics")({
   head: () => ({
     meta: [
       { title: "Economics — Satellite" },
       {
         name: "description",
-        content: "Year rings for projects and the people who belong on them.",
+        content: "Spending from linked banks, plus year rings for projects and people.",
       },
     ],
   }),
@@ -85,11 +89,51 @@ export const Route = createFileRoute("/_authenticated/economics")({
       context.queryClient.ensureQueryData(allPeopleQuery()),
       context.queryClient.ensureQueryData(groupsQuery()),
       context.queryClient.ensureQueryData(goalsQuery()),
+      context.queryClient.ensureQueryData(bankQuery()),
     ]),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
-  component: EconomicsPage,
+  component: EconomicsRoute,
 });
+
+function EconomicsRoute() {
+  const [view, setView] = useState<EconomicsView>("spending");
+  return (
+    <div className="relative min-h-[calc(100dvh-var(--shell-top,0px))]">
+      <div className="absolute top-10 right-3 z-50 flex rounded-md border border-border bg-background/90 p-0.5">
+        <button
+          type="button"
+          aria-pressed={view === "spending"}
+          onClick={() => setView("spending")}
+          className={cn(
+            "rounded-sm px-2.5 py-1 text-xs",
+            view === "spending" ? "bg-accent font-medium" : "text-muted-foreground",
+          )}
+        >
+          Spending
+        </button>
+        <button
+          type="button"
+          aria-pressed={view === "rings"}
+          onClick={() => setView("rings")}
+          className={cn(
+            "rounded-sm px-2.5 py-1 text-xs",
+            view === "rings" ? "bg-accent font-medium" : "text-muted-foreground",
+          )}
+        >
+          Life rings
+        </button>
+      </div>
+      {view === "rings" ? (
+        <EconomicsPage />
+      ) : (
+        <div className="h-[calc(100dvh-var(--shell-top,0px))] overflow-auto pt-10">
+          <EconomicsSpending />
+        </div>
+      )}
+    </div>
+  );
+}
 
 function EconomicsPage() {
   const queryClient = useQueryClient();
@@ -364,7 +408,7 @@ function EconomicsPage() {
 
   return (
     <div
-      className="relative h-[calc(100dvh-var(--shell-top,57px))] overflow-hidden"
+      className="relative h-[calc(100dvh-var(--shell-top,0px))] overflow-hidden"
       onPointerDown={(event) => {
         dragFrom.current = { x: event.clientX, y: event.clientY };
       }}
@@ -402,7 +446,6 @@ function EconomicsPage() {
         }}
         onYearStep={(delta) => setYear(focusYear + delta)}
         onMonthStep={stepMonth}
-        className="md:pl-72"
       />
 
       {panelOpen && (
@@ -662,7 +705,7 @@ function MonthPage({
     >
       <div className="flex items-start justify-between px-8 pt-8">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{year}</p>
+          <p className="text-sm text-muted-foreground">{year}</p>
           <h2 className="mt-1 font-display text-4xl tracking-tight">{label}</h2>
         </div>
         <button
@@ -766,7 +809,7 @@ function YearPage({
     >
       <div className="flex items-start justify-between px-8 pt-8">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Year</p>
+          <p className="text-sm text-muted-foreground">Year</p>
           <h2 className="mt-1 font-display text-4xl tracking-tight">{year}</h2>
         </div>
         <button

@@ -46,7 +46,7 @@ const NOTE_SPAN = [
   "var(--note-17)",
 ];
 
-const CX = 400;
+const CX = 430;
 const CY = 118;
 const RX_OUT = 328;
 const RY_OUT = 100;
@@ -203,30 +203,39 @@ export function EconomicsRings({
   const dragY = useRef<number | null>(null);
   const [glide, setGlide] = useState(0);
   const [stepPx, setStepPx] = useState(220);
-  const [ringH, setRingH] = useState(220);
-  const [pull, setPull] = useState(96);
+  const [ringW, setRingW] = useState(784);
+  const [pull, setPull] = useState(80);
   const focusIndex = Math.max(0, stack.indexOf(focusYear));
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const measure = () => {
-      const first = stackRef.current?.querySelector("[data-year-ring]");
-      if (!(first instanceof HTMLElement)) return;
-      const height = first.offsetHeight;
+      const gutter = stage.clientWidth >= 640 ? 96 : 64;
+      const width = Math.min(880 - gutter, Math.max(180, stage.clientWidth - 16 - gutter));
+      const height = width * (390 / 860);
       const available = Math.max(0, stage.clientHeight - 16);
       const neededPull = Math.max(0, Math.ceil((height * 3 - available) / 2));
       const nextPull = Math.min(height - 180, Math.max(80, neededPull));
-      setRingH(height);
+      setRingW(width);
       setPull(nextPull);
       setStepPx(height - nextPull);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
-    const first = stackRef.current?.querySelector("[data-year-ring]");
-    if (first instanceof HTMLElement) observer.observe(first);
-    return () => observer.disconnect();
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("scroll", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("scroll", measure);
+    };
   }, [years]);
 
   const requestStep = (delta: number) => {
@@ -279,12 +288,12 @@ export function EconomicsRings({
     >
       <div
         ref={viewportRef}
-        className="pointer-events-auto relative max-h-full w-full max-w-[880px] overflow-hidden pr-16 sm:pr-24"
+        className="pointer-events-auto relative max-h-full w-full max-w-[880px] overflow-hidden"
         style={{ height: stepPx * 3 }}
       >
         <div
           ref={stackRef}
-          className="relative flex flex-col items-center"
+          className="relative flex w-full flex-col items-center"
           style={{
             transform: `translateY(${restY + glide * stepPx}px)`,
             transition: glide === 0 ? "none" : "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
@@ -303,7 +312,7 @@ export function EconomicsRings({
             return (
               <div
                 key={year}
-                className="w-full"
+                className="flex w-full justify-center"
                 style={{
                   marginTop: index === 0 ? 0 : -pull,
                   transform: `scale(${scale})`,
@@ -313,20 +322,22 @@ export function EconomicsRings({
                   transition: "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease",
                 }}
               >
-                <YearRing
-                  year={year}
-                  selectedMonth={selectedMonth}
-                  spans={spans}
-                  dragging={dragging}
-                  onSelectYear={() => onSelectYear(year)}
-                  onSelectMonth={onSelectMonth}
-                  onDropItem={onDropItem}
-                  onStretchItem={onStretchItem}
-                  onResizeItem={onResizeItem}
-                  onGrabItem={onGrabItem}
-                  onDeleteItem={onDeleteItem}
-                  {...(year === focusYear ? { onOpenMonth } : {})}
-                />
+                <div className="shrink-0" style={{ width: ringW }}>
+                  <YearRing
+                    year={year}
+                    selectedMonth={selectedMonth}
+                    spans={spans}
+                    dragging={dragging}
+                    onSelectYear={() => onSelectYear(year)}
+                    onSelectMonth={onSelectMonth}
+                    onDropItem={onDropItem}
+                    onStretchItem={onStretchItem}
+                    onResizeItem={onResizeItem}
+                    onGrabItem={onGrabItem}
+                    onDeleteItem={onDeleteItem}
+                    {...(year === focusYear ? { onOpenMonth } : {})}
+                  />
+                </div>
               </div>
             );
           })}

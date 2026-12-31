@@ -716,7 +716,7 @@ function WorldPage() {
     );
 
   return (
-    <div className="relative h-[calc(100dvh-var(--shell-top,3.5rem))] min-h-[26rem]">
+    <div className="relative h-[calc(100dvh-var(--shell-top,0px))] min-h-[26rem]">
       <div className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-md bg-background/80 p-1.5 backdrop-blur-sm">
         <div className="flex items-center gap-1" role="group" aria-label="Zoom">
           <Button
@@ -1120,7 +1120,7 @@ function Cluster({
             {span}
           </p>
         )}
-        <h2 className="max-w-full truncate font-mono text-[13px] leading-5 uppercase tracking-wide whitespace-nowrap text-muted-foreground">
+        <h2 className="max-w-full truncate text-sm leading-5 whitespace-nowrap text-muted-foreground">
           {label}
         </h2>
       </div>

@@ -2,6 +2,7 @@ import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { PersonPanelProvider } from "@/components/person-panel";
 import { supabase } from "@/integrations/supabase/client";
+import { needsOnboarding } from "@/lib/profile-store";
 
 // Everything under this folder needs a signed-in user. The session lives in the
 // browser, so this subtree renders on the client only.
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_authenticated")({
     if (!sessionData.session) throw redirect({ to: "/auth" });
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
+    if (await needsOnboarding()) throw redirect({ to: "/onboarding" });
     return { user: { id: data.user.id, email: data.user.email ?? "" } };
   },
   component: AuthenticatedLayout,

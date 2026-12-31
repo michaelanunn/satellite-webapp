@@ -131,12 +131,15 @@
   --color-hl-pink: var(--hl-pink);
   --shadow-card: var(--shadow-card);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader", ui-serif, Georgia, serif;
+  --font-display: var(--display-font);
+  --font-heading: var(--heading-font);
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   color-scheme: dark;
+  --display-font: "Newsreader", ui-serif, Georgia, serif;
+  --heading-font: "Newsreader", ui-serif, Georgia, serif;
   --radius: 0.375rem;
   /* Notion-like dark: neutral near-black page, soft grey text, one calm blue. */
   --background: oklch(0.21 0 0);
@@ -245,6 +248,8 @@
     min-height: 100dvh;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    --shell-top: 0px;
+    --shell-left: 0px;
   }
 
   body {
@@ -527,4 +532,19 @@
     animation: none;
     filter: blur(32px);
   }
+}
+
+html[data-app-shell] {
+  --display-font: "Inter", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --heading-font: "Inter", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html[data-app-shell] h1,
+html[data-app-shell] h2,
+html[data-app-shell] h3,
+html[data-app-shell] .font-display,
+html[data-app-shell] .sticky-note h2,
+html[data-app-shell] .sticky-note input[aria-label="Group name"],
+html[data-app-shell] [data-sidebar="sidebar"] {
+  font-family: var(--heading-font);
 }

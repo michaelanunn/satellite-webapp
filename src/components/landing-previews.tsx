@@ -14,7 +14,7 @@ const TABS = [
   "Imagery",
 ] as const;
 
-const CX = 400;
+const CX = 430;
 const CY = 118;
 const RX_OUT = 328;
 const RY_OUT = 100;
@@ -67,24 +67,34 @@ export function AppFrame({
         className,
       )}
     >
-      <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
-        <BrandMark className="size-5 shrink-0" />
-        <span className="font-display text-sm leading-none">Satellite</span>
-        <div className="hidden min-w-0 flex-1 gap-0.5 overflow-hidden md:flex">
-          {TABS.map((tab) => (
-            <span
-              key={tab}
-              className={cn(
-                "rounded-sm px-2 py-1 text-[11px] whitespace-nowrap",
-                tab === active ? "bg-accent font-medium text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {tab}
-            </span>
-          ))}
+      <div className="flex min-h-0">
+        <aside className="hidden w-36 shrink-0 flex-col border-r border-border bg-sidebar px-2 py-3 md:flex">
+          <div className="mb-3 flex items-center px-1.5">
+            <BrandMark className="h-5 w-auto" />
+          </div>
+          <div className="flex flex-col gap-0.5">
+            {TABS.map((tab) => (
+              <span
+                key={tab}
+                className={cn(
+                  "rounded-md px-2 py-1 text-[11px] whitespace-nowrap",
+                  tab === active
+                    ? "bg-accent font-medium text-foreground"
+                    : "text-muted-foreground",
+                )}
+              >
+                {tab}
+              </span>
+            ))}
+          </div>
+        </aside>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center border-b border-border px-4 py-2.5 md:hidden">
+            <BrandMark className="h-5 w-auto" />
+          </div>
+          <div className={cn("bg-background", bleed ? "p-0" : "p-4 sm:p-5")}>{children}</div>
         </div>
       </div>
-      <div className={cn("bg-background", bleed ? "p-0" : "p-4 sm:p-5")}>{children}</div>
     </div>
   );
 }
@@ -344,7 +354,7 @@ export function WorldPreview({ tall }: { tall?: boolean }) {
             <Circle className="size-3.5" />
           </Tool>
         </div>
-        <p className="absolute top-3 right-3 z-10 rounded-md bg-background/80 px-2 py-1 font-mono text-[10px] tracking-wide text-muted-foreground uppercase backdrop-blur-sm">
+        <p className="absolute top-3 right-3 z-10 rounded-md bg-background/80 px-2 py-1 text-xs text-muted-foreground backdrop-blur-sm">
           Drag the spheres
         </p>
         <div
@@ -413,7 +423,7 @@ function WorldCluster({
       style={{ left: `${cluster.x}%`, top: `${cluster.y}%`, width: `${cluster.size}%` }}
       onPointerDown={onPointerDown}
     >
-      <p className="mb-1 text-center font-mono text-[10px] leading-tight tracking-wide whitespace-nowrap text-muted-foreground uppercase">
+      <p className="mb-1 text-center text-xs leading-tight whitespace-nowrap text-muted-foreground">
         {cluster.label}
       </p>
       <div className="relative aspect-square w-full">
@@ -700,9 +710,7 @@ export function HomePreview() {
   return (
     <AppFrame active="Home">
       <div className="index-card px-5 py-4">
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
-          Person of the day
-        </p>
+        <p className="text-sm text-muted-foreground">Person of the day</p>
         <p className="mt-1 font-display text-3xl tracking-tight">Seth</p>
       </div>
       <p className="mt-5 text-sm text-muted-foreground">Thoughts for…</p>

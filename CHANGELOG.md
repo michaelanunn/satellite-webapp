@@ -7,41 +7,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Version 0.2.0 will have
+
+- The personal account stays the main feeder
+- Each company workspace is a separate account, with its own teams and people
+- Later: move people from the personal account into enterprise company workspaces
+
+## [Unreleased]
+
 ### Added
 
+- Onboarding asks for your name, and optionally a phone number, then keeps those details with the signed-in account
+- A Settings page for profile, security, notifications, connected accounts, and privacy
+- Link in Settings to connect Capital One, Bank of America, debit cards, and credit cards, with a spending view on Economics for balances, categories, recurring charges, and transactions
+- Companies under Goals; creating a company opens a workspace underneath it
+- A company workspace keeps its own teams and people, separate from the personal account
 - Adding a dashed list of names to a relationship group, such as "- person a", adds each person
+- Quantified Self week view reads Apple Calendar through a Swift EventKit helper
+- Quantified Self Macro calendar synced with Apple Calendar, with day, week, month, year, and agenda views
+
+### Changed
+
+- Settings profile shows the signed-in email and the name and phone from onboarding
+- Projects in the sidebar is a single page again; Goals and Companies subtabs are gone
+- Relationships is a single sidebar page; Debrief, Queue, and Audit are gone
+- Quantified Self in the sidebar opens Micro, then Macro underneath
+- Projects in the sidebar opens Goals, then Companies underneath
+- The signed-in app uses a sidebar for navigation instead of the top bar
+- Headings and the sidebar in the signed-in app use Inter
+- The collapsed sidebar shows the expand icon in place of the Satellite brand
+- The sidebar matches the shadcn sidebar demo, with Settings under Imagery and no Satellite mark
+- Settings copy no longer uses the Satellite name
+- The sidebar and leftover template copy use Satellite instead of Finora
+- Brand lockups use the dropped SVG logo, with no extra Satellite text beside it
+- The sidebar workspace button uses satellite_logo_0.0.4.png as its mark
+- Companies start empty, with no sample company
+- The Companies list no longer shows helper text, a name field, or an empty-state card; removing a company asks for confirmation first
+- Labels use the regular type instead of the tiny uppercase mono font
 
 Version 0.1.0 will have
 
 - Main dashboard refactor to add a new global section
 - to add a 3d city, global opportunities page inspired by pja.fyi,
-- 
+- 3D spatial WASD walkable visualization of memories on the Imagery page, with beautiful imagery
+- City like view of personal economy ecosystem
+- Property owned per person
 
 satelite/
 ├── src/
-│   ├── components/          <-- split view to choose whether to enter personal or business world.
-│   │   ├── personal/        <-- Only current directory
-│   │   │          ├── home.tsx
-│   │   │          ├── relationships.tsx
-│   │   │          ├── projects.tsx
-│   │   │          ├── world.tsx
-│   │   │          ├── economics.tsx
-│   │   │          ├── Quantifiedself.tsx
-│   │   │          └── imagery.tsx    
-│   │   ├── opportunities/   <-- Inspiration drawn from https://world.pja.fyi (Living world), willl be 
-│   │   │               └── index/
-│   │   │                       ├── personal.tsx (the fantasy world, the desires and goals people world, the inside of the mind)
-│   │   │                       └── business.tsx  (the global world with tangible numbers, the laws of physics)
-
+│ ├── components/ <-- split view to choose whether to enter personal or business world.
+│ │ ├── personal/ <-- Only current directory
+│ │ │ ├── home.tsx
+│ │ │ ├── relationships.tsx
+│ │ │ ├── projects.tsx
+│ │ │ ├── world.tsx
+│ │ │ ├── economics.tsx
+│ │ │ ├── Quantifiedself.tsx
+│ │ │ └── imagery.tsx  
+│ │ ├── opportunities/ <-- Inspiration drawn from https://world.pja.fyi (Living world), willl be
+│ │ │ └── index/
+│ │ │ ├── personal.tsx (the fantasy world, the desires and goals people world, the inside of the mind)
+│ │ │ └── business.tsx (the global world with tangible numbers, the laws of physics)
 
 ## [Unreleased]
 
 Version 0.0.4 will have
 
-- 3D spatial WASD walkable visualization of memories on the Imagery page, with beautiful imagery
-- City like view of personal economy ecosystem
-- stripe integration for economics page
+### Fixed
 
+- ring should be centered underneath the url, now it is a little to the left
+- the white line animation while typing will be standard, fixed from this broken on january page of quanitifed self.
+
+### Added
+
+- Economics page now has Link for actual spending, similar to Rocket Money
+- Quantified self
 
 ## [0.0.3] - 12-28-2026
 

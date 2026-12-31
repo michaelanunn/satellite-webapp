@@ -292,7 +292,7 @@ function RelationshipsPage() {
       <div
         aria-hidden="true"
         data-testid="person-pane"
-        className="fixed top-[var(--shell-top,0px)] right-0 bottom-0 hidden w-1/2 border-l border-border bg-muted sm:block"
+        className="fixed top-[var(--shell-top,0px)] right-0 bottom-0 hidden w-[calc((100vw-var(--shell-left,0px))/2)] border-l border-border bg-muted sm:block"
       />
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="font-display text-xl tracking-tight">Relationships</h1>
@@ -401,10 +401,7 @@ function RelationshipsPage() {
             );
           })}
         <form onSubmit={onNewGroup} className="rounded-sm border border-dashed border-input p-2.5">
-          <label
-            htmlFor="new-group"
-            className="font-mono uppercase tracking-wide text-muted-foreground"
-          >
+          <label htmlFor="new-group" className="text-sm text-muted-foreground">
             New group
           </label>
           <input
