@@ -13,20 +13,46 @@ Version 0.2.0 will have
 - Later: move people from the personal account into enterprise company workspaces
 - Virtual office tab
 
-## [0.0.5] - Version 0.0.5 6 January 2027
+## [Unreleased] - Version 0.0.5 6 January 2027
+
 - Fixed the stripe connection to be like Rocket Money
 - Each company workspace is a separate account, with its own teams and people
+- Office feature prototype
 
 
+#### To be fixed, aesthetics
+- fix supabasee connection to do custom oauth with custom url
+
+#### To be fixed, improved UX
+- to be able to add an inline edit for the heading of the groups within relationships and imagery, that appear on the right hand side but only the first quarter of the screen instead of the default first and fourth quarters.
+This feature should be implemented by just clicking on the name of the group
+- make the notes on the relationship section to just open half page like the deafult
+- When creating a description about a person, as you type a text there should be a thing that happens after midnight that fosilizes the comment. for example, you have the whole day to write a description but it automatically fosilizes the thought after midnight. 
+For example,
+if a user adds
+"I thought it was very thoughtful that person A donated x amount to the homeless today, 
+I felt very inspired"
+After midnight it becomes,
+31 Dec '26 "I thought it was very thoughtful that person A donated x amount to the homeless today, 
+I felt very inspired"
+Without changing any color, highlights or anything. it will just come automatically. After midnight in EST or timezone configured in settings. 
+- The topbar that exists within World should be in line at the very top, it is too low right now.
+- Add a note inline of imagery page that says "Try to be as vivid as possible when describing the memory"
+
+
+### To be fixed, github aesthetics
+- Fix commit history
 
 ## [0.0.4] - Version 0.0.4 31 December 2026
 
 Summary;
-- Start of building an office for ai agents, building blocks for stripe connections, 
+- Built page for an office for ai agents, 
+- UI for stripe connections, unbuilt backend
 - Stellar Landing page improvement
 - calendar connections.
 - Created a logo for project
 - Changed from Newsreader font to Helvetica
+- 
 
 ### Added
 

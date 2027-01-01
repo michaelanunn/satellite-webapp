@@ -67,8 +67,7 @@ If you encounter a bug, i don't have a place to submit them yet so hold on.
 
 ## Inspiration
 
-inspired by Bill Clinton's index cards, it is said he logged all people's names, contact details, backgrounds, and notes from conversations. He amassed 10,000 contacts since by the time of his presidential election. 
-
+Inspired by Bill Clinton's index cards, it is said he logged people's names, contact details, backgrounds, and notes from conversations. He had amassed 10,000 contacts by the time of his presidential election.
 
 ## Purpose of site
 Keep track of the people in your life, projects and goals.
