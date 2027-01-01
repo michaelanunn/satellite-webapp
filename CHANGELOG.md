@@ -17,6 +17,7 @@ Version 0.2.0 will have
 
 ### Added
 
+- Sign up has its own page with the Satellite logo, email signup, and Sign up with Google
 - Onboarding asks for your name, and optionally a phone number, then keeps those details with the signed-in account
 - A Settings page for profile, security, notifications, connected accounts, and privacy
 - Link in Settings to connect Capital One, Bank of America, debit cards, and credit cards, with a spending view on Economics for balances, categories, recurring charges, and transactions
@@ -25,9 +26,13 @@ Version 0.2.0 will have
 - Adding a dashed list of names to a relationship group, such as "- person a", adds each person
 - Quantified Self week view reads Apple Calendar through a Swift EventKit helper
 - Quantified Self Macro calendar synced with Apple Calendar, with day, week, month, year, and agenda views
+- Quantified Self Week shows Apple Calendar through the Swift EventKit helper
 
 ### Changed
 
+- The landing page uses a fixed top bar, large Helvetica type on the lower left, a moving orbit in the hero, and longer copy through each section
+- The "This page didn't load" screen uses the Satellite logo and the dark star-field look
+- Settings uses the Account Settings 09 layout, with the section list beside the form whenever the settings card is wide enough
 - Settings profile shows the signed-in email and the name and phone from onboarding
 - Projects in the sidebar is a single page again; Goals and Companies subtabs are gone
 - Relationships is a single sidebar page; Debrief, Queue, and Audit are gone
@@ -37,13 +42,27 @@ Version 0.2.0 will have
 - Headings and the sidebar in the signed-in app use Inter
 - The collapsed sidebar shows the expand icon in place of the Satellite brand
 - The sidebar matches the shadcn sidebar demo, with Settings under Imagery and no Satellite mark
-- Settings copy no longer uses the Satellite name
+- Settings titles no longer use the Satellite name
 - The sidebar and leftover template copy use Satellite instead of Finora
 - Brand lockups use the dropped SVG logo, with no extra Satellite text beside it
 - The sidebar workspace button uses satellite_logo_0.0.4.png as its mark
 - Companies start empty, with no sample company
 - The Companies list no longer shows helper text, a name field, or an empty-state card; removing a company asks for confirmation first
 - Labels use the regular type instead of the tiny uppercase mono font
+- The sidebar is grouped into Platform, Social, Projection, and Execution
+- The sidebar groups are Platform, Social, Execution, and Results
+- Quantified Self keeps Day and Journal, and the week view is gone
+- Quantified Self uses the full page width
+- Economics opens Rings and Spending from the sidebar
+- Companies live on the Projects page; the standalone Companies page is gone
+- Economics no longer shows the version 3 note or the Spending and Rings switch
+- Sidebar groups sit closer together
+- The name menu at the bottom of the sidebar has Sign out and Add account
+- Private view sits at the very bottom of the sidebar
+- The sidebar keeps Settings under the Account header; the separate Account page is gone
+- Calendar is the old Quantified Self Macro page
+- Office is a blank Execution page
+- Account sits above Settings in the sidebar, with profile, security, notifications, connected accounts, and privacy
 
 Version 0.1.0 will have
 

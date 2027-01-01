@@ -11,8 +11,14 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
+    // The web GUI lives in src/web. Redirect TanStack Start's bundled server
+    // entry to src/web/server.ts (our SSR error wrapper). nitro/vite builds from this.
+    srcDirectory: "src/web",
     server: { entry: "server" },
+  },
+  vite: {
+    resolve: {
+      alias: { "@": `${process.cwd()}/src/web` },
+    },
   },
 });

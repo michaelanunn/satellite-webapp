@@ -2,8 +2,20 @@
 
 personal relationship management website.
 
+## Code structure
 
+The website lives in `src/web`. Start with `src/web/README.md`.
 
+```
+src/web/routes/      URL files
+src/web/features/    page UI, one folder per product area
+src/web/components/  shared and design-system pieces
+src/web/lib/         data, domain rules, and helpers
+src/web/test/        tests grouped by product area
+```
+
+A route file names the URL. The matching page lives in `features/`, for example
+`routes/_authenticated/home.tsx` renders `features/home/page.tsx`.
 
 ## Local Usage
 
