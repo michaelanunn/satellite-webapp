@@ -39,3 +39,6 @@ AGENTS.md
 native/calendar/calendar-week
 native/calendar/CalendarWeek.app
 
+# added by micha on 01-01-2027
+.designfiles/*
+.designfiles/

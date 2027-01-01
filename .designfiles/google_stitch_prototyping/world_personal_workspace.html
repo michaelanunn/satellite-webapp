@@ -1,0 +1,735 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World — Personal Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'event-amber': '#F59E0B',
+        'circle-violet': '#818CF8',
+        'circle-rose': '#F472B6',
+        'circle-sky': '#60A5FA',
+        'circle-emerald': '#34D399',
+        'light-primary': '#000000',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B1B1E',
+        'light-on-primary-container': '#858387',
+        'light-secondary': '#855300',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEA619',
+        'light-on-secondary-container': '#684000',
+        'light-tertiary': '#000000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#000767',
+        'light-on-tertiary-container': '#6F7AE5',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF8F8',
+        'light-on-background': '#1C1B1C',
+        'light-surface': '#FDF8F8',
+        'light-surface-dim': '#DDD9D9',
+        'light-surface-bright': '#FDF8F8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3F2',
+        'light-surface-container': '#F1EDED',
+        'light-surface-container-high': '#EBE7E7',
+        'light-surface-container-highest': '#E5E2E1',
+        'light-on-surface': '#1C1B1C',
+        'light-surface-variant': '#E4E1E7',
+        'light-on-surface-variant': '#47464B',
+        'light-outline': '#77767B',
+        'light-outline-variant': '#C8C5CB',
+        'dark-primary': '#C8C5CA',
+        'dark-on-primary': '#303033',
+        'dark-primary-container': '#18181B',
+        'dark-on-primary-container': '#828184',
+        'dark-secondary': '#FFB95F',
+        'dark-on-secondary': '#472A00',
+        'dark-secondary-container': '#EE9800',
+        'dark-on-secondary-container': '#5B3800',
+        'dark-tertiary': '#BDC2FF',
+        'dark-on-tertiary': '#131E8C',
+        'dark-tertiary-container': '#00065E',
+        'dark-on-tertiary-container': '#6D78E2',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#141313',
+        'dark-surface-dim': '#141313',
+        'dark-surface-bright': '#3A3939',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1C',
+        'dark-surface-container': '#201F20',
+        'dark-surface-container-high': '#2B2A2A',
+        'dark-surface-container-highest': '#353435',
+        'dark-on-surface': '#E5E2E1',
+        'dark-surface-variant': '#47464B',
+        'dark-on-surface-variant': '#C8C5CB',
+        'dark-outline': '#919095',
+        'dark-outline-variant': '#47464B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Schibsted Grotesk"', 'sans-serif'],
+        'headline': ['"Schibsted Grotesk"', 'sans-serif'],
+        'title': ['"Schibsted Grotesk"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .canvas-dot-grid {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-dark-surface-container-highest">
+  <div class="flex min-h-[1024px] w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Navigation Rail -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+
+        <!-- Workspace Switcher -->
+        <button type="button" class="w-full flex items-center justify-between gap-gutter-sm p-gutter-sm rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change text-left">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-7 h-7 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface dark:text-dark-on-surface" aria-hidden="true">orbit</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface leading-none">Personal</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Workspace</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">unfold_more</span>
+        </button>
+
+        <!-- Navigation Groups -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Platform</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Home</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Social</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Relationships</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Projects</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface dark:text-dark-on-surface" aria-hidden="true">language</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">World</span>
+              </span>
+              <span class="w-1.5 h-1.5 rounded-full bg-event-amber" aria-hidden="true"></span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">image</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Imagery</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quantified Self</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Execution</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">work</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Office</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Results</span>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">paid</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Economics</span>
+              </span>
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chevron_right</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Calendar</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button type="button" class="w-full flex items-center justify-between gap-gutter-sm p-gutter-xs rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change text-left">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <!-- COMPONENT: avatar-initials -->
+            <div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" role="img" aria-label="Michaela Nunn" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">MN</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Michaela Nunn</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">michalouisenunn@gmail.com</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">unfold_more</span>
+        </button>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility_off</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Private view</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Spatial World Canvas -->
+    <main class="flex-1 relative min-h-[1024px] bg-light-surface dark:bg-dark-surface canvas-dot-grid overflow-hidden flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Subtle Concentric Orbital Rings & Relationship Connectors -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 1040 960" fill="none" aria-hidden="true">
+        <!-- Concentric orbital guides -->
+        <circle cx="520" cy="480" r="180" stroke="rgba(255,255,255,0.04)" stroke-width="1"></circle>
+        <circle cx="520" cy="480" r="320" stroke="rgba(255,255,255,0.035)" stroke-width="1"></circle>
+        <circle cx="520" cy="480" r="460" stroke="rgba(255,255,255,0.025)" stroke-width="1" stroke-dasharray="4 6"></circle>
+        <!-- Connector: Christmas celebration -> Family -->
+        <path d="M 390 175 C 540 165, 650 250, 745 320" stroke="rgba(245, 158, 11, 0.35)" stroke-width="1.5" stroke-dasharray="4 4"></path>
+        <!-- Connector: NYE 2026 to 2027 party -> College Improv -->
+        <path d="M 445 470 C 460 540, 470 595, 480 650" stroke="rgba(245, 158, 11, 0.35)" stroke-width="1.5" stroke-dasharray="4 4"></path>
+      </svg>
+
+      <!-- Top Floating Toolbar -->
+      <header class="relative z-20 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dock_to_left</span>
+          </button>
+
+          <!-- Segmented Filter Bar -->
+          <div role="tablist" aria-label="Filter world nodes" class="inline-flex items-center p-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant gap-gutter-xs">
+            <button type="button" data-filter="all" class="filter-tab px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+            </button>
+            <button type="button" data-filter="circle" class="filter-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Circles</span>
+            </button>
+            <button type="button" data-filter="event" class="filter-tab px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Events</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">search</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Search world</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant">⌘K</span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add node</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Spatial Map Stage -->
+      <section id="world-stage" aria-label="Personal world map" class="relative z-10 flex-1 w-full my-gutter-md transition-transform duration-surface-enter ease-surface-enter">
+        <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left Column: Events & MSU Engineering & Orbit of Support -->
+          <div class="col-span-4 flex flex-col gap-gutter-xl pt-gutter-md">
+
+            <!-- Event Card 1: Christmas celebration with family -->
+            <div class="world-node" data-kind="event">
+              <!-- COMPONENT: card-interactive-2 -->
+              <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-full p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-event-amber transition-colors duration-state-change ease-state-change cursor-pointer flex flex-col gap-gutter-sm">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Christmas celebration with family</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Linked to Family circle</p>
+                  </div>
+                  <span class="w-8 h-8 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-event-amber flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md text-event-amber" aria-hidden="true">auto_awesome</span>
+                  </span>
+                </header>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Dec 25</span>
+                  <!-- COMPONENT: badge-status -->
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-1.5 h-1.5 rounded-full bg-event-amber" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Moment</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Circle: MSU Engineering Friends -->
+            <div class="world-node flex flex-col items-center gap-gutter-sm" data-kind="circle">
+              <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-circle-violet" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">MSU Engineering Friends</span>
+                <!-- COMPONENT: badge-numeric -->
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">5</span>
+                </span>
+              </div>
+
+              <div class="w-64 h-64 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-circle-violet transition-colors duration-state-change ease-state-change p-gutter-lg flex flex-wrap items-center justify-center content-center gap-gutter-md">
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">KA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Kallen</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">ZO</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Zoheir</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">AD</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Adi</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">CA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Calven</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">VI</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Victor</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Circle: Orbit of support -->
+            <div class="world-node flex flex-col items-center gap-gutter-sm" data-kind="circle">
+              <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-light-outline dark:bg-dark-outline" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Orbit of support</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1</span>
+              </div>
+              <div class="w-36 h-36 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline transition-colors duration-state-change ease-state-change flex flex-col items-center justify-center gap-gutter-xs">
+                <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">UN</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Uncle</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Center Column: Events & College Improv -->
+          <div class="col-span-4 flex flex-col items-center gap-gutter-xl pt-gutter-xl">
+
+            <!-- Event Card 2: Get an MRI -->
+            <div class="world-node w-full" data-kind="event">
+              <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-full p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-event-amber transition-colors duration-state-change ease-state-change cursor-pointer flex flex-col gap-gutter-sm">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Get an MRI</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Personal health milestone</p>
+                  </div>
+                  <span class="w-8 h-8 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-event-amber flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md text-event-amber" aria-hidden="true">radiology</span>
+                  </span>
+                </header>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Jan 14</span>
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-1.5 h-1.5 rounded-full bg-event-amber" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Scheduled</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Event Card 3: NYE 2026 to 2027 party -->
+            <div class="world-node w-full" data-kind="event">
+              <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-full p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-event-amber transition-colors duration-state-change ease-state-change cursor-pointer flex flex-col gap-gutter-sm">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">NYE 2026 to 2027 party</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Linked to College Improv</p>
+                  </div>
+                  <span class="w-8 h-8 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-event-amber flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md text-event-amber" aria-hidden="true">celebration</span>
+                  </span>
+                </header>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Dec 31</span>
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-1.5 h-1.5 rounded-full bg-event-amber" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Tonight</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Circle: College Improv (dashed border) -->
+            <div class="world-node flex flex-col items-center gap-gutter-sm pt-gutter-md" data-kind="circle">
+              <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-circle-sky" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">College Improv</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">7</span>
+              </div>
+
+              <div class="w-72 h-72 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-dashed border-circle-sky p-gutter-lg flex flex-wrap items-center justify-center content-center gap-gutter-md">
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">JO</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Jon</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">NI</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Nicolas</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">MA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Makenzie</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">IS</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Isabel</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">JA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Jacob</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">KE</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Kendra</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">PH</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Phoenix</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Highschool Friends, Family, Primary School -->
+          <div class="col-span-4 flex flex-col items-center gap-gutter-lg">
+
+            <!-- Circle: Highschool Friends -->
+            <div class="world-node flex flex-col items-center gap-gutter-sm" data-kind="circle">
+              <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-circle-violet" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Highschool Friends</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">6</span>
+              </div>
+
+              <div class="w-64 h-64 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-circle-violet transition-colors duration-state-change ease-state-change p-gutter-lg flex flex-wrap items-center justify-center content-center gap-gutter-md">
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">EV</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Evelyn</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">ZA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Zacky</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">TO</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tobias</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">CO</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Conrad</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">ER</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Eric</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">LE</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Leon</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Circle: Family -->
+            <div class="world-node flex flex-col items-center gap-gutter-sm" data-kind="circle">
+              <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-circle-rose" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Family</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">5</span>
+              </div>
+
+              <div class="w-60 h-60 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-circle-rose transition-colors duration-state-change ease-state-change p-gutter-lg flex flex-wrap items-center justify-center content-center gap-gutter-md">
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">HA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Harlan</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">ME</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Merry</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">GR</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Grandma</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">AU</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Auntie</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">MA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Madeline</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Circle: Primary School -->
+            <div class="world-node flex flex-col items-center gap-gutter-sm" data-kind="circle">
+              <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-circle-emerald" aria-hidden="true"></span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Primary School</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">5</span>
+              </div>
+
+              <div class="w-60 h-60 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-circle-emerald transition-colors duration-state-change ease-state-change p-gutter-lg flex flex-wrap items-center justify-center content-center gap-gutter-md">
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">CG</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Charliegrace</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">LA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Laurenz</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">BA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Baliana</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">CH</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Charlie</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <div class="w-9 h-9 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">HA</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Han</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Bottom Floating Status & Zoom Controls -->
+      <footer class="relative z-20 flex items-center justify-between gap-gutter-md">
+        <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="w-2 h-2 rounded-full bg-circle-emerald" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">6 circles · 3 events · 29 people</span>
+        </div>
+
+        <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <button id="zoom-out" type="button" aria-label="Zoom out" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">remove</span>
+          </button>
+          <span id="zoom-readout" data-design-text-token="mono-sm" class="px-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">100%</span>
+          <button id="zoom-in" type="button" aria-label="Zoom in" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+          </button>
+          <span class="w-px h-4 bg-light-outline-variant dark:bg-dark-outline-variant mx-gutter-xs" aria-hidden="true"></span>
+          <button id="zoom-fit" type="button" aria-label="Fit view" class="inline-flex items-center gap-gutter-xs px-gutter-sm h-8 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">fit_screen</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Fit</span>
+          </button>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('world-stage');
+      const readout = document.getElementById('zoom-readout');
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      const nodes = document.querySelectorAll('.world-node');
+      let zoom = 100;
+
+      function applyZoom(next) {
+        zoom = Math.max(60, Math.min(130, next));
+        readout.textContent = zoom + '%';
+        stage.style.transform = 'scale(' + (zoom / 100) + ')';
+      }
+
+      document.getElementById('zoom-in').addEventListener('click', function () {
+        applyZoom(zoom + 10);
+      });
+      document.getElementById('zoom-out').addEventListener('click', function () {
+        applyZoom(zoom - 10);
+      });
+      document.getElementById('zoom-fit').addEventListener('click', function () {
+        applyZoom(100);
+      });
+
+      filterTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-filter');
+          filterTabs.forEach(function (t) {
+            t.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+            t.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          tab.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+          tab.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+
+          nodes.forEach(function (node) {
+            const kind = node.getAttribute('data-kind');
+            if (target === 'all' || kind === target) {
+              node.classList.remove('opacity-20');
+            } else {
+              node.classList.add('opacity-20');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

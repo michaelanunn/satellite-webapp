@@ -10,10 +10,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Version 0.2.0 will have
 
 - The personal account stays the main feeder
-- Each company workspace is a separate account, with its own teams and people
 - Later: move people from the personal account into enterprise company workspaces
+- Virtual office tab
 
-## [Unreleased]
+## [0.0.5] - Version 0.0.5 6 January 2027
+- Fixed the stripe connection to be like Rocket Money
+- Each company workspace is a separate account, with its own teams and people
+
+
+
+## [0.0.4] - Version 0.0.4 31 December 2026
+
+Summary;
+- Start of building an office for ai agents, building blocks for stripe connections, 
+- Stellar Landing page improvement
+- calendar connections.
+- Created a logo for project
+- Changed from Newsreader font to Helvetica
 
 ### Added
 
@@ -71,26 +84,6 @@ Version 0.1.0 will have
 - 3D spatial WASD walkable visualization of memories on the Imagery page, with beautiful imagery
 - City like view of personal economy ecosystem
 - Property owned per person
-
-satelite/
-├── src/
-│ ├── components/ <-- split view to choose whether to enter personal or business world.
-│ │ ├── personal/ <-- Only current directory
-│ │ │ ├── home.tsx
-│ │ │ ├── relationships.tsx
-│ │ │ ├── projects.tsx
-│ │ │ ├── world.tsx
-│ │ │ ├── economics.tsx
-│ │ │ ├── Quantifiedself.tsx
-│ │ │ └── imagery.tsx  
-│ │ ├── opportunities/ <-- Inspiration drawn from https://world.pja.fyi (Living world), willl be
-│ │ │ └── index/
-│ │ │ ├── personal.tsx (the fantasy world, the desires and goals people world, the inside of the mind)
-│ │ │ └── business.tsx (the global world with tangible numbers, the laws of physics)
-
-## [Unreleased]
-
-Version 0.0.4 will have
 
 ### Fixed
 

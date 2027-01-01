@@ -2,6 +2,12 @@
 
 Personal and enterprise management webapp built on React.
 
+## Webapp
+Try the live site
+
+![App Screenshot](public/demo/landing.png)
+### https://getsatellite.lol
+
 ## Local Usage
 
 #### Optional step : For those that do not have the node package installed
@@ -50,9 +56,14 @@ npm i
 npm run dev
 ```
 
-# Changelog 
+## Changelog 
 
 View the CHANGELOG.MD document
+[CHANGELOG Markdown file](CHANGELOG.md)
+
+## Bugs 
+
+If you encounter a bug, i don't have a place to submit them yet so hold on. 
 
 ## Inspiration
 
@@ -61,3 +72,10 @@ inspired by Bill Clinton's index cards, it is said he logged all people's names,
 
 ## Purpose of site
 Keep track of the people in your life, projects and goals.
+
+## Credits
+
+Saturn design on landing page:
+https://www.solarsystemscope.com/textures/
+
+Notion for inspiration
