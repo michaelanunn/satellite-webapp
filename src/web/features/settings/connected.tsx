@@ -1,7 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { EllipsisVertical, Landmark, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo } from "react";
 import { SettingsHeading, StatusBadge } from "@/features/settings/fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,29 +11,34 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { useRedact } from "@/hooks/use-redact";
-import {
-  connectPlaidBank,
-  connectSampleBank,
-  disconnectLinkedBank,
-  readLinkReady,
-  useBankConnectFns,
-} from "@/lib/bank/bank-connect";
-import type { BankAccount, BankSnapshot } from "@/lib/core/spending";
+import { useBankActions } from "@/lib/bank/bank-connect";
+import type { BankAccount, BankItem, BankSnapshot } from "@/lib/core/spending";
 import { bankQuery } from "@/lib/queries";
 
 interface InstitutionGroup {
+  key: string;
   name: string;
+  /** Missing for sample banks. */
+  item: BankItem | null;
   accounts: BankAccount[];
 }
 
-function groupInstitutions(accounts: BankAccount[]): InstitutionGroup[] {
-  const groups = new Map<string, BankAccount[]>();
-  for (const account of accounts) {
-    const list = groups.get(account.institution_name) ?? [];
-    list.push(account);
-    groups.set(account.institution_name, list);
+function groupInstitutions(snapshot: BankSnapshot): InstitutionGroup[] {
+  if (snapshot.items.length > 0) {
+    return snapshot.items.map((item) => ({
+      key: item.item_id,
+      name: item.institution_name,
+      item,
+      accounts: snapshot.accounts.filter((account) => account.plaid_item_id === item.item_id),
+    }));
   }
-  return [...groups.entries()].map(([name, grouped]) => ({ name, accounts: grouped }));
+  const names = [...new Set(snapshot.accounts.map((account) => account.institution_name))];
+  return names.map((name) => ({
+    key: name,
+    name,
+    item: null,
+    accounts: snapshot.accounts.filter((account) => account.institution_name === name),
+  }));
 }
 
 function accountDetail(account: BankAccount, hidden: boolean): string {
@@ -44,110 +48,36 @@ function accountDetail(account: BankAccount, hidden: boolean): string {
   return `${label} •••${hidden ? "••••" : account.last4}`;
 }
 
-function syncLabel(snapshot: BankSnapshot): string {
-  if (!snapshot.profile.last_synced_at) return "Not synced yet";
-  return `Last synced ${new Date(snapshot.profile.last_synced_at).toLocaleString()}`;
+function syncLabel(at: string | null): string {
+  return at ? `Last synced ${new Date(at).toLocaleString()}` : "Not synced yet";
 }
 
 export function ConnectedAccountsSettings() {
   const redact = useRedact();
-  const queryClient = useQueryClient();
-  const fns = useBankConnectFns();
   const bank = useQuery(bankQuery());
-  const linkReady = useQuery({
-    queryKey: ["bank", "link-ready"],
-    queryFn: () => readLinkReady(fns.getConfig),
-  });
-  const [busy, setBusy] = useState(false);
-  const [autoSync, setAutoSync] = useState<Record<string, boolean>>({});
-
   const snapshot = bank.data;
-  const institutions = useMemo(
-    () => groupInstitutions(snapshot?.accounts ?? []),
-    [snapshot?.accounts],
-  );
-
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["bank"] });
-
-  const linkAccounts = useMutation({
-    mutationFn: () => {
-      if (!snapshot) throw new Error("Could not load linked banks.");
-      return connectPlaidBank({
-        createToken: fns.createToken,
-        exchange: fns.exchange,
-        existingItems: snapshot.profile.source === "plaid" ? snapshot.profile.plaid_items : [],
-      });
-    },
-    onSuccess: () => {
-      refresh();
-      toast.success("Accounts linked");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not link those accounts"),
-  });
-
-  const linkSample = useMutation({
-    mutationFn: connectSampleBank,
-    onSuccess: () => {
-      refresh();
-      toast.success("Sample banks loaded");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not load sample banks"),
-  });
-
-  const sync = useMutation({
-    mutationFn: async () => {
-      if (!snapshot) throw new Error("Could not load linked banks.");
-      if (snapshot.profile.source !== "plaid" || snapshot.profile.plaid_items.length === 0) {
-        return connectSampleBank();
-      }
-      const next = await fns.sync({ data: { items: snapshot.profile.plaid_items } });
-      const { persistBank } = await import("@/lib/bank/bank-store");
-      return persistBank(next);
-    },
-    onSuccess: () => {
-      refresh();
-      toast.success("Spending refreshed");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not refresh spending"),
-  });
-
-  const unlink = useMutation({
-    mutationFn: () => {
-      if (!snapshot) throw new Error("Could not load linked banks.");
-      return disconnectLinkedBank(snapshot, fns.disconnectRemote);
-    },
-    onSuccess: () => {
-      refresh();
-      toast.success("Accounts disconnected");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not disconnect those accounts"),
-  });
-
-  const pending =
-    busy || linkAccounts.isPending || linkSample.isPending || sync.isPending || unlink.isPending;
-
-  const connectInstitution = () => {
-    if (linkReady.data) {
-      setBusy(true);
-      linkAccounts.mutate(undefined, { onSettled: () => setBusy(false) });
-      return;
-    }
-    linkSample.mutate();
-  };
+  const actions = useBankActions(snapshot);
+  const pending = actions.pending;
+  const institutions = useMemo(() => (snapshot ? groupInstitutions(snapshot) : []), [snapshot]);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex justify-between gap-2 max-sm:flex-col sm:items-center">
         <SettingsHeading title="Connected Accounts" lead="Institutions linked to your accounts" />
-        <Button type="button" disabled={pending || bank.isLoading} onClick={connectInstitution}>
+        <Button
+          type="button"
+          disabled={pending || !snapshot}
+          onClick={() => actions.link.mutate(undefined)}
+        >
           <Plus />
           Connect Institution
         </Button>
       </div>
+      {actions.config?.ready && actions.config.sandbox ? (
+        <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
+          Test mode: only pretend banks work. Sign in with user_good and pass_good.
+        </p>
+      ) : null}
       {bank.isLoading ? (
         <p className="text-sm text-muted-foreground">Loading linked banks…</p>
       ) : !snapshot ? (
@@ -163,13 +93,11 @@ export function ConnectedAccountsSettings() {
       ) : (
         <div className="flex flex-col gap-3">
           {institutions.map((institution) => {
-            const synced = autoSync[institution.name] ?? true;
-            const needsAttention = institution.accounts.some(
-              (account) => account.status && account.status !== "active",
-            );
+            const item = institution.item;
+            const needsAttention = item?.status === "reconnect";
             return (
               <div
-                key={institution.name}
+                key={institution.key}
                 className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-0 items-center gap-3">
@@ -192,20 +120,25 @@ export function ConnectedAccountsSettings() {
                         .map((account) => accountDetail(account, redact.on))
                         .join(" · ")}
                     </p>
-                    <p className="text-xs text-muted-foreground">{syncLabel(snapshot)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {syncLabel(item ? item.last_synced_at : snapshot.profile.last_synced_at)}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={synced}
-                      onCheckedChange={(value) =>
-                        setAutoSync((prev) => ({ ...prev, [institution.name]: value }))
-                      }
-                      aria-label={`Auto-sync ${institution.name}`}
-                    />
-                    <span className="text-xs text-muted-foreground">Auto-sync</span>
-                  </div>
+                  {item ? (
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={item.auto_sync}
+                        disabled={pending}
+                        onCheckedChange={(on) =>
+                          actions.autoSync.mutate({ itemId: item.item_id, on })
+                        }
+                        aria-label={`Auto-sync ${institution.name}`}
+                      />
+                      <span className="text-xs text-muted-foreground">Auto-sync</span>
+                    </div>
+                  ) : null}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -219,9 +152,17 @@ export function ConnectedAccountsSettings() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => sync.mutate()}>Sync now</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => unlink.mutate()}>
-                        Disconnect
+                      {needsAttention ? (
+                        <DropdownMenuItem onClick={() => actions.link.mutate(item?.item_id)}>
+                          Reconnect
+                        </DropdownMenuItem>
+                      ) : item ? (
+                        <DropdownMenuItem onClick={() => actions.sync.mutate(item.item_id)}>
+                          Sync now
+                        </DropdownMenuItem>
+                      ) : null}
+                      <DropdownMenuItem onClick={() => actions.unlink.mutate(item?.item_id)}>
+                        {item ? "Disconnect" : "Remove sample banks"}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

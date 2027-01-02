@@ -47,6 +47,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <PageDidntLoad
+      detail={import.meta.env.DEV && error instanceof Error ? error.message : undefined}
       onRetry={() => {
         router.invalidate();
         reset();

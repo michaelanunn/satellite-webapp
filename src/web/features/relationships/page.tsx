@@ -12,6 +12,7 @@ import {
 import { GripVertical, NotebookPen, Palette, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardFilter } from "@/components/shared/card-filter";
+import { GroupHeadingPage } from "@/components/shared/group-heading-page";
 import { GroupPage } from "@/features/relationships/group-page";
 import { NotesPage } from "@/features/relationships/notes-page";
 import { emptyPerson } from "@/features/relationships/person-fields";
@@ -76,6 +77,7 @@ export function RelationshipsPage() {
   const currentPerson = useCurrentPerson();
   const [newGroup, setNewGroup] = useState("");
   const [description, setDescription] = useState<string | null>(null);
+  const [headingKey, setHeadingKey] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [companiesTick, setCompaniesTick] = useState(0);
   useEffect(() => subscribeCompanies(() => setCompaniesTick((n) => n + 1)), []);
@@ -85,12 +87,21 @@ export function RelationshipsPage() {
   useEffect(() => {
     if (currentPerson) {
       setDescription(null);
+      setHeadingKey(null);
       setNotesOpen(false);
     }
   }, [currentPerson]);
   const openDescription = (id: string) => {
     closePerson();
+    setHeadingKey(null);
+    setNotesOpen(false);
     setDescription(id);
+  };
+  const openHeading = (key: string) => {
+    closePerson();
+    setDescription(null);
+    setNotesOpen(false);
+    setHeadingKey(key);
   };
   const addedNames = useRef<{ id: string; created: boolean; before: string | null }[]>([]);
 
@@ -273,6 +284,9 @@ export function RelationshipsPage() {
     if (next.join() !== noteKeys.join()) saveSetting.mutate({ note_order: next });
   };
 
+  const headingName =
+    headingKey === ORBIT_KEY ? settings.orbit_name : groups.find((g) => g.id === headingKey)?.name;
+
   const onNewGroup = (e: FormEvent) => {
     e.preventDefault();
     if (newGroup.trim() && !addGroup.isPending) addGroup.mutate(newGroup);
@@ -334,6 +348,7 @@ export function RelationshipsPage() {
             onClick={() => {
               closePerson();
               setDescription(null);
+              setHeadingKey(null);
               setNotesOpen(true);
             }}
             className="flex h-7 items-center gap-1 rounded-sm px-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -391,9 +406,7 @@ export function RelationshipsPage() {
                 people={inGroup(g.id)}
                 busy={addName.isPending}
                 onOpenDescription={() => openDescription(g.id)}
-                {...(redact.on
-                  ? {}
-                  : { onRename: (name: string) => rename.mutate({ id: g.id, name }) })}
+                {...(redact.on ? {} : { onOpenHeading: () => openHeading(key) })}
                 onColor={(color) => recolor.mutate({ id: g.id, color })}
                 onDelete={() => removeGroup.mutate(g.id)}
                 onAdd={(name) => addName.mutate({ name, groupId: g.id })}
@@ -412,9 +425,7 @@ export function RelationshipsPage() {
                 people={loose}
                 busy={addName.isPending}
                 onOpenDescription={() => openDescription(ORBIT_KEY)}
-                {...(redact.on
-                  ? {}
-                  : { onRename: (name: string) => saveSetting.mutate({ orbit_name: name }) })}
+                {...(redact.on ? {} : { onOpenHeading: () => openHeading(key) })}
                 onAdd={(name) => addName.mutate({ name, groupId: null })}
                 onRemove={(p) => removePerson.mutate(p)}
                 onDropPerson={dropOn(null)}
@@ -435,6 +446,20 @@ export function RelationshipsPage() {
           />
         </form>
       </div>
+      <GroupHeadingPage
+        target={
+          headingKey !== null && headingName !== undefined && !redact.on
+            ? { key: headingKey, name: headingName }
+            : null
+        }
+        maxLength={GROUP_NAME_MAX}
+        onRename={(key, name) =>
+          key === ORBIT_KEY
+            ? saveSetting.mutate({ orbit_name: name })
+            : rename.mutate({ id: key, name })
+        }
+        onClose={() => setHeadingKey(null)}
+      />
       <GroupPage
         target={
           description === null
@@ -465,7 +490,8 @@ interface NoteProps {
   busy: boolean;
   onAdd: (name: string) => void;
   onOpenDescription: () => void;
-  onRename?: (name: string) => void;
+  /** Clicking the name opens it for editing; absent in the private view. */
+  onOpenHeading?: () => void;
   onColor?: (color: number) => void;
   onDelete?: () => void;
   /** The x next to a name: out of the group, or out of Satellite for the orbit note. */
@@ -485,7 +511,7 @@ function Note({
   busy,
   onAdd,
   onOpenDescription,
-  onRename,
+  onOpenHeading,
   onColor,
   onDelete,
   onRemove,
@@ -497,6 +523,7 @@ function Note({
   const [over, setOver] = useState(false);
   const note = useRef<HTMLElement>(null);
   const hold = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const held = useRef(false);
   const cancelHold = () => clearTimeout(hold.current);
   useEffect(() => cancelHold, []);
 
@@ -575,37 +602,42 @@ function Note({
         >
           <GripVertical className="size-3.5" />
         </span>
-        {onRename ? (
-          <input
-            key={title}
-            aria-label="Group name"
-            title="Hold to open the description"
-            onPointerDown={() => {
-              hold.current = setTimeout(onOpenDescription, 500);
-            }}
-            onPointerUp={cancelHold}
-            onPointerCancel={cancelHold}
-            onPointerLeave={cancelHold}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              cancelHold();
-              onOpenDescription();
-            }}
-            defaultValue={title}
-            maxLength={GROUP_NAME_MAX}
-            onBlur={(e) => {
-              const next = e.target.value.trim();
-              if (next && next !== title) onRename(next);
-              else e.target.value = title;
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && e.altKey) {
+        {onOpenHeading ? (
+          <h2 className="min-w-0 flex-1 text-sm font-semibold">
+            <button
+              type="button"
+              title="Click to edit the name, hold to open the description"
+              onPointerDown={() => {
+                held.current = false;
+                hold.current = setTimeout(() => {
+                  held.current = true;
+                  onOpenDescription();
+                }, 500);
+              }}
+              onPointerUp={cancelHold}
+              onPointerCancel={cancelHold}
+              onPointerLeave={cancelHold}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                cancelHold();
+                onOpenDescription();
+              }}
+              onKeyDown={(e) => {
+                held.current = false;
+                if (e.key !== "Enter" || !e.altKey) return;
                 e.preventDefault();
                 onOpenDescription();
-              } else if (e.key === "Enter") e.currentTarget.blur();
-            }}
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold outline-hidden focus-visible:underline"
-          />
+              }}
+              onClick={() => {
+                // Letting go after a hold is not a click on the name.
+                if (!held.current) onOpenHeading();
+                held.current = false;
+              }}
+              className="block w-full truncate text-left hover:underline"
+            >
+              {title}
+            </button>
+          </h2>
         ) : (
           <h2 className="min-w-0 flex-1 text-sm font-semibold">{title}</h2>
         )}

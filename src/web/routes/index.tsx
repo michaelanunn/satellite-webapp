@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A private place for the people you keep, the work you share, a year of time and money, daily habits, and the memories worth holding.",
+          "A private place for the people you keep, the work you share, a year of time and money, and the memories worth holding.",
       },
       {
         property: "og:title",
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "A private place for the people you keep, the work you share, a year of time and money, daily habits, and the memories worth holding.",
+          "A private place for the people you keep, the work you share, a year of time and money, and the memories worth holding.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -6,6 +6,7 @@ const KEY = "satellite-bank-v1";
 function empty(): BankSnapshot {
   return {
     profile: { ...EMPTY_BANK_SNAPSHOT.profile },
+    items: [],
     accounts: [],
     transactions: [],
   };
@@ -28,9 +29,9 @@ function read(workspaceId?: string | null): BankSnapshot {
             ? parsed.profile.source
             : null,
         stripe_customer_id: parsed.profile?.stripe_customer_id ?? null,
-        plaid_items: Array.isArray(parsed.profile?.plaid_items) ? parsed.profile.plaid_items : [],
         last_synced_at: parsed.profile?.last_synced_at ?? null,
       },
+      items: [],
       accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
     };
@@ -39,24 +40,8 @@ function read(workspaceId?: string | null): BankSnapshot {
   }
 }
 
-function write(snapshot: BankSnapshot, workspaceId?: string | null): BankSnapshot {
-  localStorage.setItem(storageKey(workspaceId), JSON.stringify(snapshot));
-  return snapshot;
-}
-
 export function localLoadBank(workspaceId?: string | null): BankSnapshot {
   return read(workspaceId);
-}
-
-export function localSaveBank(snapshot: BankSnapshot, workspaceId?: string | null): BankSnapshot {
-  return write(
-    {
-      profile: snapshot.profile,
-      accounts: snapshot.accounts,
-      transactions: snapshot.transactions,
-    },
-    workspaceId,
-  );
 }
 
 export function localClearBank(workspaceId?: string | null): void {

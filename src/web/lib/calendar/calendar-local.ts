@@ -6,7 +6,15 @@ import { spaceStorageKey } from "@/lib/projects/space-local";
 
 const KEY = "satellite-calendar-v1";
 const EVENT = "satellite-calendar";
+const PERSONAL_KEY = "satellite-calendar-v2";
+const PERSONAL_EVENT = "satellite-calendar-v2-change";
 const COLORS: TEventColor[] = ["blue", "green", "red", "yellow", "purple", "orange", "gray"];
+
+const PERSONAL_USER: IUser = {
+  id: "satellite-calendar",
+  name: "My Calendar",
+  picturePath: null,
+};
 
 function storageKey(workspaceId: string): string {
   return spaceStorageKey(KEY, workspaceId);
@@ -119,4 +127,52 @@ export function clearCompanyCalendar(workspaceId: string): void {
 
 export function companyCalendarStorageKey(workspaceId: string): string {
   return storageKey(workspaceId);
+}
+
+export function personalCalendarUser(): IUser {
+  return PERSONAL_USER;
+}
+
+export function listPersonalCalendarEvents(): IEvent[] {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(PERSONAL_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { events?: unknown };
+    if (!Array.isArray(parsed.events)) return [];
+    return parsed.events.flatMap((value) => {
+      const event = asEvent(value, PERSONAL_USER);
+      return event ? [{ ...event, user: PERSONAL_USER }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function writePersonalCalendarEvents(events: IEvent[]): void {
+  if (typeof localStorage === "undefined") return;
+  localStorage.setItem(PERSONAL_KEY, JSON.stringify({ events }));
+  window.dispatchEvent(new Event(PERSONAL_EVENT));
+}
+
+export function subscribePersonalCalendar(onChange: () => void): () => void {
+  window.addEventListener(PERSONAL_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(PERSONAL_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+export function savePersonalCalendarEvent(event: IEvent): void {
+  const events = listPersonalCalendarEvents();
+  const index = events.findIndex((item) => item.id === event.id);
+  const saved = { ...event, user: PERSONAL_USER };
+  writePersonalCalendarEvents(
+    index < 0 ? [saved, ...events] : [...events.slice(0, index), saved, ...events.slice(index + 1)],
+  );
+}
+
+export function removePersonalCalendarEvent(id: string): void {
+  writePersonalCalendarEvents(listPersonalCalendarEvents().filter((event) => event.id !== id));
 }

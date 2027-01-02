@@ -2,7 +2,6 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
   Briefcase,
-  Building2,
   CalendarDays,
   ChevronRight,
   ChevronsUpDown,
@@ -10,11 +9,12 @@ import {
   EyeOff,
   FolderKanban,
   Globe,
-  House,
   Image,
+  House,
   LogOut,
   Plus,
   Settings,
+  ShieldCheck,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -47,12 +47,13 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { WorkspaceIcon } from "@/components/shared/workspace-icon";
 import { useRedact } from "@/hooks/use-redact";
+import { useOpenSpace } from "@/hooks/use-space-switcher";
 import { ACCOUNT_PREFS_EVENT, initialsFrom, readAccountPrefs } from "@/lib/account/account-prefs";
 import { listCompanies, type Company } from "@/lib/projects/companies-local";
 import {
   companyForSpace,
-  setActiveWorkspaceId,
   subscribeActiveSpace,
 } from "@/lib/projects/space-local";
 
@@ -61,7 +62,6 @@ const under =
   (path: string) =>
     prefixes.some((p) => path === p || path.startsWith(`${p}/`));
 
-const HOME = { to: "/home", label: "Home", icon: House, active: under("/home") } as const;
 const SOCIAL = [
   { to: "/relationships", label: "Relationships", icon: Users, active: under("/relationships") },
   {
@@ -72,20 +72,9 @@ const SOCIAL = [
   },
   { to: "/world", label: "World", icon: Globe, active: under("/world") },
   { to: "/imagery", label: "Imagery", icon: Image, active: under("/imagery") },
-  {
-    to: "/quantified-self",
-    label: "Quantified Self",
-    icon: Activity,
-    active: under("/quantified-self"),
-  },
 ] as const;
 
-const SETTINGS = {
-  to: "/settings",
-  label: "Settings",
-  icon: Settings,
-  active: under("/settings"),
-} as const;
+const HOME = { to: "/home", label: "Home", icon: House, active: under("/home") } as const;
 
 function useCompanies(): Company[] {
   const [companies, setCompanies] = useState<Company[]>(() =>
@@ -122,7 +111,6 @@ export function AppSidebar({
       <SidebarFooter className="gap-0.5">
         <NavUser email={email} onSignOut={onSignOut} onAddAccount={onAddAccount} />
         <PrivacyModeButton />
-        <NavSettings pathname={pathname} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
@@ -132,9 +120,10 @@ export function AppSidebar({
 function TeamSwitcher({ pathname, companies }: { pathname: string; companies: Company[] }) {
   const { isMobile } = useSidebar();
   const navigate = useNavigate();
+  const openSpace = useOpenSpace();
   const activeWorkspace = companyForSpace(pathname, companies);
   const activeName = activeWorkspace?.workspace.name ?? "Personal";
-  const activePlan = activeWorkspace ? activeWorkspace.name : "Workspace";
+  const activePlan = activeWorkspace ? activeWorkspace.name : "";
 
   return (
     <SidebarMenu>
@@ -148,23 +137,15 @@ function TeamSwitcher({ pathname, companies }: { pathname: string; companies: Co
               <div
                 className={
                   activeWorkspace
-                    ? "flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"
+                    ? "flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"
                     : "flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg"
                 }
               >
-                {activeWorkspace ? (
-                  <Building2 className="size-4" />
-                ) : (
-                  <img
-                    src="/satellite_logo_0.0.4.png"
-                    alt=""
-                    className="size-full scale-[1.75] object-cover"
-                  />
-                )}
+                <WorkspaceIcon workspaceId={activeWorkspace?.workspace.id ?? null} />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{activeName}</span>
-                <span className="truncate text-xs">{activePlan}</span>
+                {activePlan ? <span className="truncate text-xs">{activePlan}</span> : null}
               </div>
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
@@ -180,36 +161,26 @@ function TeamSwitcher({ pathname, companies }: { pathname: string; companies: Co
                 Workspaces
               </DropdownMenuLabel>
               <DropdownMenuItem
-                onClick={() => {
-                  setActiveWorkspaceId(null);
-                  void navigate({ to: "/home" });
-                }}
+                onClick={() => openSpace(null)}
                 className="gap-2 p-2"
               >
                 <div className="flex size-6 items-center justify-center overflow-hidden rounded-md border">
-                  <img
-                    src="/satellite_logo_0.0.4.png"
-                    alt=""
-                    className="size-full scale-[1.75] object-cover"
-                  />
+                  <WorkspaceIcon workspaceId={null} />
                 </div>
                 Personal
                 <DropdownMenuShortcut>⌘1</DropdownMenuShortcut>
               </DropdownMenuItem>
+              {companies.length > 0 && (
+                <DropdownMenuSeparator className="my-1.5 h-0 border-t border-dashed border-border bg-transparent" />
+              )}
               {companies.map((company, index) => (
                 <DropdownMenuItem
                   key={company.workspace.id}
-                  onClick={() => {
-                    setActiveWorkspaceId(company.workspace.id);
-                    void navigate({
-                      to: "/workspaces/$workspaceId/people",
-                      params: { workspaceId: company.workspace.id },
-                    });
-                  }}
+                  onClick={() => openSpace(company.workspace.id)}
                   className="gap-2 p-2"
                 >
-                  <div className="flex size-6 items-center justify-center rounded-md border">
-                    <Building2 className="size-3.5 shrink-0" />
+                  <div className="flex size-6 items-center justify-center overflow-hidden rounded-md border">
+                    <WorkspaceIcon workspaceId={company.workspace.id} />
                   </div>
                   {company.workspace.name}
                   <DropdownMenuShortcut>⌘{index + 2}</DropdownMenuShortcut>
@@ -249,17 +220,16 @@ function NavMain({ pathname, companies }: { pathname: string; companies: Company
       (state.location.search as { view?: string }).view === "rings" ? "rings" : "spending",
   });
 
-  const platform = (
-    <SidebarGroup className="px-2 py-0.5">
-      <SidebarGroupLabel className="h-6">Platform</SidebarGroupLabel>
-      <SidebarMenu>
-        <NavLink item={HOME} pathname={pathname} onNavigate={closeMobile} />
-      </SidebarMenu>
-    </SidebarGroup>
-  );
-
   return (
     <>
+      {!company ? (
+        <SidebarGroup className="px-2 py-0.5">
+          <SidebarGroupLabel className="h-6">Platform</SidebarGroupLabel>
+          <SidebarMenu>
+            <NavLink item={HOME} pathname={pathname} onNavigate={closeMobile} />
+          </SidebarMenu>
+        </SidebarGroup>
+      ) : null}
       {company ? (
         <SidebarGroup className="px-2 py-0.5">
           <SidebarGroupLabel className="h-6">Social</SidebarGroupLabel>
@@ -288,8 +258,7 @@ function NavMain({ pathname, companies }: { pathname: string; companies: Company
           </SidebarMenu>
         </SidebarGroup>
       ) : null}
-      {platform}
-      {company ? null : (
+      {!company ? (
         <SidebarGroup className="px-2 py-0.5">
           <SidebarGroupLabel className="h-6">Social</SidebarGroupLabel>
           <SidebarMenu>
@@ -298,7 +267,7 @@ function NavMain({ pathname, companies }: { pathname: string; companies: Company
             ))}
           </SidebarMenu>
         </SidebarGroup>
-      )}
+      ) : null}
       {company ? (
         <SidebarGroup className="px-2 py-0.5">
           <SidebarGroupLabel className="h-6">Execution</SidebarGroupLabel>
@@ -372,6 +341,66 @@ function NavMain({ pathname, companies }: { pathname: string; companies: Company
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {company ? (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={under("/progress")(pathname)}
+                tooltip="Progress"
+              >
+                <Link to="/progress" onClick={closeMobile}>
+                  <Activity />
+                  <span>Progress</span>
+                </Link>
+              </SidebarMenuButton>
+              <SidebarMenuSub>
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton
+                    asChild
+                    isActive={under("/milestones")(pathname)}
+                  >
+                    <Link to="/milestones" onClick={closeMobile}>
+                      <span>Milestones</span>
+                    </Link>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              </SidebarMenuSub>
+            </SidebarMenuItem>
+          ) : null}
+        </SidebarMenu>
+      </SidebarGroup>
+      <SidebarGroup className="px-2 py-0.5">
+        <SidebarGroupLabel className="h-6">Workspace settings</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={under("/settings")(pathname)} tooltip="Workspace settings">
+              <Link to="/settings" search={{ section: "general" }} onClick={closeMobile}>
+                <Settings />
+                <span>Workspace settings</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroup>
+      <SidebarGroup className="px-2 py-0.5">
+        <SidebarGroupLabel className="h-6">Account settings</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={under("/profile")(pathname)} tooltip="Profile">
+              <Link to="/profile" aria-current={under("/profile")(pathname) ? "page" : undefined} onClick={closeMobile}>
+                <Users />
+                <span>Profile</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={under("/security")(pathname)} tooltip="Security">
+              <Link to="/security" aria-current={under("/security")(pathname) ? "page" : undefined} onClick={closeMobile}>
+                <ShieldCheck />
+                <span>Security</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
     </>
@@ -383,7 +412,7 @@ function NavLink({
   pathname,
   onNavigate,
 }: {
-  item: typeof HOME | typeof SETTINGS | (typeof SOCIAL)[number];
+  item: typeof HOME | (typeof SOCIAL)[number];
   pathname: string;
   onNavigate: () => void;
 }) {
@@ -391,48 +420,12 @@ function NavLink({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active} tooltip={item.label}>
-        {item.to === "/settings" ? (
-          <Link
-            to="/settings"
-            search={{ section: "general" }}
-            aria-current={active ? "page" : undefined}
-            onClick={onNavigate}
-          >
-            <item.icon />
-            <span>{item.label}</span>
-          </Link>
-        ) : item.to === "/quantified-self" ? (
-          <Link
-            to="/quantified-self/micro"
-            aria-current={active ? "page" : undefined}
-            onClick={onNavigate}
-          >
-            <item.icon />
-            <span>{item.label}</span>
-          </Link>
-        ) : (
-          <Link to={item.to} aria-current={active ? "page" : undefined} onClick={onNavigate}>
-            <item.icon />
-            <span>{item.label}</span>
-          </Link>
-        )}
+        <Link to={item.to} aria-current={active ? "page" : undefined} onClick={onNavigate}>
+          <item.icon />
+          <span>{item.label}</span>
+        </Link>
       </SidebarMenuButton>
     </SidebarMenuItem>
-  );
-}
-
-function NavSettings({ pathname }: { pathname: string }) {
-  const { isMobile, setOpenMobile } = useSidebar();
-  return (
-    <SidebarMenu>
-      <NavLink
-        item={SETTINGS}
-        pathname={pathname}
-        onNavigate={() => {
-          if (isMobile) setOpenMobile(false);
-        }}
-      />
-    </SidebarMenu>
   );
 }
 

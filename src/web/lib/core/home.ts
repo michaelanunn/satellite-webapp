@@ -31,6 +31,20 @@ export const GROUP_DESCRIPTION_MAX = 4000;
 /** The notes page is stored as one document; this caps its size as text. */
 export const NOTES_DOC_MAX = 350_000;
 
+/** Calendar days since a thought was added, using the device's local day for today. */
+export function thoughtAgeDays(createdAt: string, today: string): number {
+  const createdDay = createdAt.slice(0, 10);
+  const toUtcDay = (day: string) => {
+    const [year, month, date] = day.split("-").map(Number);
+    return Date.UTC(year, month - 1, date);
+  };
+  return Math.max(0, Math.floor((toUtcDay(today) - toUtcDay(createdDay)) / 86_400_000));
+}
+
+export function formatThoughtAge(days: number): string {
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
 /**
  * Who there is an unfinished conversation with: each person that has at least one thought
  * waiting, the longest-waiting first.

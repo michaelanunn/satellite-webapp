@@ -1,6 +1,7 @@
 -- Account profile for Satellite.
 -- Run this in the Supabase SQL editor so name and phone persist with the signed-in user.
 -- Until then the app stores the same fields on the auth user and in the browser.
+-- ran on Jan 1 2027
 
 create table if not exists public.profiles (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,

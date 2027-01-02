@@ -45,11 +45,15 @@ async function readAuthProfile(): Promise<AccountProfile> {
     };
   }
   const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
-  const local = readAccountPrefs();
+  const email = data.user.email ?? "";
+  // What this browser remembers only counts when it is about the same account.
+  const cached = readAccountPrefs();
+  const local = email && cached.email === email ? cached : { fullName: "", phone: "" };
   return {
     fullName: nameFromMetadata(meta) || cleanProfileName(local.fullName),
-    email: data.user.email ?? "",
-    phone: phoneFromMetadata(meta) || cleanProfilePhone(local.phone),
+    email,
+    // An emptied phone number stays empty on every device.
+    phone: "phone" in meta ? phoneFromMetadata(meta) : cleanProfilePhone(local.phone),
     onboardingDone: onboardingDoneFromMetadata(meta),
   };
 }
@@ -63,7 +67,7 @@ export async function loadAccountProfile(): Promise<AccountProfile> {
       profile = {
         fullName: remote.fullName || authProfile.fullName,
         email: authProfile.email,
-        phone: remote.phone || authProfile.phone,
+        phone: remote.phone,
         onboardingDone: remote.onboardingDone || authProfile.onboardingDone,
       };
     }

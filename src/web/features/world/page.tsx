@@ -88,6 +88,11 @@ const ZOOM_STEP = 1.6;
 const DEFAULT_BRUSH: Brush = { color: 0, width: TERRAIN_WIDTHS[1] };
 const WORLD_HIDDEN_KEY = "satellite-world-hidden-v1";
 
+/** On wide screens the tools sit in the top bar, so the map needs to leave them no room. */
+function toolsRoom(): number {
+  return window.matchMedia("(min-width: 768px)").matches ? 0 : 56;
+}
+
 function readWorldHidden(): string[] {
   try {
     const raw = localStorage.getItem(WORLD_HIDDEN_KEY);
@@ -380,9 +385,9 @@ export function WorldPage() {
     if (!el) return;
     const b = bounds.current;
     if (!b) return;
-    // Everything in view, with room for the tools at the top.
+    // Everything in view, with room for the tools where they sit over the map.
     const pad = 48;
-    const top = 56;
+    const top = toolsRoom();
     const width = b.maxX - b.minX + pad * 2;
     const height = b.maxY - b.minY + pad * 2;
     const zoom = Math.max(
@@ -401,7 +406,7 @@ export function WorldPage() {
     const b = bounds.current;
     if (!el || !b) return;
     const zoom = WORLD_ZOOM_DEFAULT;
-    const top = 56;
+    const top = toolsRoom();
     const fitsWide = (b.maxX - b.minX) * zoom <= el.clientWidth - 48;
     const fitsTall = (b.maxY - b.minY) * zoom <= el.clientHeight - top - 24;
     setView({
@@ -684,7 +689,7 @@ export function WorldPage() {
 
   return (
     <div className="relative h-[calc(100dvh-var(--shell-top,0px))] min-h-[26rem]">
-      <div className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-md bg-background/80 p-1.5 backdrop-blur-sm">
+      <div className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-md bg-background/80 p-1.5 backdrop-blur-sm md:fixed md:top-0 md:left-[calc(var(--shell-left,0px)+3.25rem)] md:z-30 md:min-h-12 md:max-w-[calc(100vw-var(--shell-left,0px)-4rem)] md:py-0">
         <div className="flex items-center gap-1" role="group" aria-label="Zoom">
           <Button
             variant="outline"

@@ -1,9 +1,13 @@
 import { HomePage } from "@/features/home/page";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { RouteError, RouteNotFound } from "@/components/shared/route-states";
 import { allPeopleQuery, quotesQuery, thoughtsQuery } from "@/lib/queries";
+import { companyForSpace } from "@/lib/projects/space-local";
 
 export const Route = createFileRoute("/_authenticated/home")({
+  beforeLoad: () => {
+    if (companyForSpace("/home")) throw redirect({ to: "/calendar" });
+  },
   head: () => ({
     meta: [
       { title: "Home — Satellite" },

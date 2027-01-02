@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type DragEvent,
   type FormEvent,
   type PointerEvent,
@@ -65,12 +66,26 @@ import {
 import { NOTE_BG, pick } from "@/lib/shared/group-colors";
 import { useRedact } from "@/hooks/use-redact";
 import { cn } from "@/lib/utils";
+import { WorkspaceDocument } from "@/components/shared/workspace-document";
 import { Textarea } from "@/components/ui/textarea";
+import { companyForSpace, subscribeActiveSpace } from "@/lib/projects/space-local";
 
 const routeApi = getRouteApi("/_authenticated/economics");
 
 export function EconomicsRoute() {
   const { view } = routeApi.useSearch();
+  const company = useSyncExternalStore(
+    subscribeActiveSpace,
+    () => {
+      const active = companyForSpace("/economics");
+      return active ? `${active.workspace.id}\n${active.name}` : null;
+    },
+    () => null,
+  );
+  if (view !== "rings" && company) {
+    const [workspaceId = "", companyName = ""] = company.split("\n");
+    return <EnterpriseEconomicsDocument key={workspaceId} workspaceId={workspaceId} companyName={companyName} />;
+  }
   return (
     <div className="relative min-h-[calc(100dvh-var(--shell-top,0px))]">
       {view === "rings" ? (
@@ -80,6 +95,25 @@ export function EconomicsRoute() {
           <EconomicsSpending />
         </div>
       )}
+    </div>
+  );
+}
+
+function EnterpriseEconomicsDocument({
+  workspaceId,
+  companyName,
+}: {
+  workspaceId: string;
+  companyName: string;
+}) {
+  return (
+    <div className="px-4 py-6 sm:px-6">
+      <WorkspaceDocument
+        companyName={companyName}
+        title="Economics"
+        lead={`Notes, figures, and plans for ${companyName}.`}
+        storageKey={`satellite-enterprise-economics-v1:${workspaceId}`}
+      />
     </div>
   );
 }

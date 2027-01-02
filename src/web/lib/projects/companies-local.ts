@@ -1,5 +1,6 @@
 import { GROUP_NAME_MAX, GOAL_TITLE_MAX, PERSON_NAME_MAX } from "@/lib/core/limits";
 import { GROUP_COLORS } from "@/lib/core/world";
+import { announceWorkChange } from "@/lib/projects/work-changed";
 
 export interface WorkspacePerson {
   id: string;
@@ -28,7 +29,7 @@ export interface Company {
   workspace: CompanyWorkspace;
 }
 
-const KEY = "satellite-companies-v1";
+export const COMPANIES_KEY = "satellite-companies-v1";
 const EVENT = "satellite-companies";
 
 function cleanName(name: string, max: number): string {
@@ -77,7 +78,7 @@ function emptyWorkspace(companyName: string, id = crypto.randomUUID()): CompanyW
 function read(): Company[] {
   if (typeof localStorage === "undefined") return [];
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(COMPANIES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as { companies?: Company[] };
     if (!Array.isArray(parsed.companies)) return [];
@@ -108,9 +109,15 @@ function read(): Company[] {
   }
 }
 
-function write(companies: Company[]): Company[] {
-  localStorage.setItem(KEY, JSON.stringify({ companies }));
+/** Puts a synced copy in place and tells open pages to reread it. */
+export function replaceCompanies(companies: Company[]): void {
+  localStorage.setItem(COMPANIES_KEY, JSON.stringify({ companies }));
   window.dispatchEvent(new Event(EVENT));
+}
+
+function write(companies: Company[]): Company[] {
+  replaceCompanies(companies);
+  announceWorkChange();
   return companies;
 }
 

@@ -17,6 +17,7 @@ import { BankConnectPanel } from "@/features/economics/bank-connect";
 import { Button } from "@/components/ui/button";
 import { useRedact } from "@/hooks/use-redact";
 import { formatMoney } from "@/lib/core/economics";
+import { useBankAutoSync } from "@/lib/bank/bank-connect";
 import { bankQuery } from "@/lib/queries";
 import {
   addCalendarMonths,
@@ -52,6 +53,7 @@ export function EconomicsSpending() {
   const bank = useQuery(bankQuery());
   const [month, setMonth] = useState(() => currentMonth());
   const snapshot = bank.data;
+  useBankAutoSync(snapshot);
   const hidden = redact.on;
   const show = (amount: number) => (hidden ? "••" : formatMoney(amount));
 

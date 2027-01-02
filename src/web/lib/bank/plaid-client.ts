@@ -37,7 +37,11 @@ function loadPlaid(): Promise<void> {
     script.src = "https://cdn.plaid.com/link/v2/stable/link-initialize.js";
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Could not load Link."));
+    script.onerror = () => {
+      // Drop the dead tag so the next click tries again.
+      script.remove();
+      reject(new Error("Could not load Link."));
+    };
     document.head.appendChild(script);
   });
 }

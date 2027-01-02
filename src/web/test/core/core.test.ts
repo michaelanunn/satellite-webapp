@@ -4,14 +4,6 @@ import { buildWarnings } from "@/lib/core/patterns";
 import { aliasFor, maskText } from "@/lib/core/redact";
 import { TAG_MAX } from "@/lib/core/limits";
 import { clampEnergy, normalizeTag, normalizeTags } from "@/lib/core/types";
-import {
-  QUANTIFIED_JOURNAL_MAX,
-  QUANTIFIED_LINE_MAX,
-  cleanJournal,
-  cleanLine,
-  shiftDay,
-  sleepHoursBetween,
-} from "@/lib/core/quantified-self";
 
 describe("pattern warnings", () => {
   const base = {
@@ -320,34 +312,6 @@ describe("goal timeline quick typing", () => {
     expect(months.filter((m) => monthMatches(m, "dec"))).toEqual(["2026-12", "2027-12"]);
     expect(months.filter((m) => monthMatches(m, "Dec 27"))).toEqual(["2027-12"]);
     expect(months.filter((m) => monthMatches(m, ""))).toEqual(months);
-  });
-});
-
-describe("quantified self day", () => {
-  it("shifts by one day", () => {
-    expect(shiftDay("2026-12-25", 1)).toBe("2026-12-26");
-    expect(shiftDay("2026-12-31", 1)).toBe("2027-01-01");
-  });
-
-  it("keeps a longer log line up to the quantified line limit", () => {
-    const line = "ate ".repeat(80).trim();
-    expect(line.length).toBeGreaterThan(200);
-    expect(cleanLine(line)).toBe(line.slice(0, QUANTIFIED_LINE_MAX));
-    expect(cleanLine("x".repeat(QUANTIFIED_LINE_MAX + 20))).toHaveLength(QUANTIFIED_LINE_MAX);
-  });
-
-  it("counts sleep from bedtime through the next morning", () => {
-    expect(sleepHoursBetween("23:00", "07:00")).toBe(8);
-    expect(sleepHoursBetween("00:30", "08:00")).toBe(7.5);
-    expect(sleepHoursBetween("22:15", "22:15")).toBe(0);
-    expect(sleepHoursBetween("", "07:00")).toBeNull();
-  });
-
-  it("keeps journal line breaks and caps a long entry", () => {
-    expect(cleanJournal("one\r\ntwo")).toBe("one\ntwo");
-    expect(cleanJournal("x".repeat(QUANTIFIED_JOURNAL_MAX + 12))).toHaveLength(
-      QUANTIFIED_JOURNAL_MAX,
-    );
   });
 });
 

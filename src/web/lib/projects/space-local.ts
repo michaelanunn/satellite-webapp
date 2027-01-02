@@ -113,6 +113,8 @@ export function funnelCards(companies: Company[] = listCompanies()): FunnelCard[
 
 export function spaceShortcutIndex(event: KeyboardEvent): number | null {
   if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return null;
-  if (event.key < "1" || event.key > "9") return null;
-  return Number(event.key);
+  if (/^[1-9]$/.test(event.key)) return Number(event.key);
+  // Layouts such as French put other characters on the number row.
+  const digit = /^Digit([1-9])$/.exec(event.code ?? "");
+  return digit ? Number(digit[1]) : null;
 }

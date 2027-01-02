@@ -1,26 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { toast } from "sonner";
-import { SettingsField, SettingsHeading } from "@/features/settings/fields";
+import { SettingsStack } from "@/features/settings/fields";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import {
-  RISK_PROFILES,
-  initialsFrom,
-  readAccountPhoto,
-  readAccountPrefs,
-  writeAccountPhoto,
-  writeAccountPrefs,
-} from "@/lib/account/account-prefs";
+import { initialsFrom, readAccountPrefs, writeAccountPrefs } from "@/lib/account/account-prefs";
+import { loadAccountPhoto, saveAccountPhoto } from "@/lib/account/profile-photo";
 import { PROFILE_NAME_MAX, PROFILE_PHONE_MAX } from "@/lib/core/profile";
 import { loadAccountProfile, saveAccountProfile } from "@/lib/account/profile-store";
 
@@ -34,8 +28,8 @@ export function ProfileSettings() {
   const [fullName, setFullName] = useState(prefs.fullName);
   const [email, setEmail] = useState(prefs.email);
   const [phone, setPhone] = useState(prefs.phone);
-  const [riskProfile, setRiskProfile] = useState(prefs.riskProfile);
-  const [photo, setPhoto] = useState<string | null>(() => readAccountPhoto());
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -49,6 +43,14 @@ export function ProfileSettings() {
       })
       .catch((error: unknown) => {
         toast.error(error instanceof Error ? error.message : "Could not load your profile.");
+      })
+      // After the profile, which settles whose details this browser is holding.
+      .then(() => loadAccountPhoto())
+      .then((loaded) => {
+        if (!cancelled) setPhoto((chosen) => chosen ?? loaded);
+      })
+      .catch((error: unknown) => {
+        toast.error(error instanceof Error ? error.message : "Could not load your photo.");
       });
     return () => {
       cancelled = true;
@@ -65,14 +67,15 @@ export function ProfileSettings() {
       toast.error("That photo is larger than 2MB.");
       return;
     }
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("That picture could not be read."));
-      reader.readAsDataURL(file);
-    });
-    writeAccountPhoto(dataUrl);
-    setPhoto(dataUrl);
+    setPhotoBusy(true);
+    try {
+      setPhoto(await saveAccountPhoto(file));
+      toast.success("Photo saved");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save your photo.");
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   const save = async () => {
@@ -84,7 +87,6 @@ export function ProfileSettings() {
         fullName: profile.fullName,
         email: profile.email,
         phone: profile.phone,
-        riskProfile,
       });
       setFullName(profile.fullName);
       setEmail(profile.email);
@@ -99,13 +101,20 @@ export function ProfileSettings() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SettingsHeading
-        title="Profile"
-        lead="Manage your personal details and investing preferences"
-      />
-      <SettingsField label="Photo" description="JPG, PNG or WEBP. Max 2MB.">
-        <div className="flex items-center justify-end gap-4">
-          <Avatar className="size-16">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
+        <p className="text-sm text-muted-foreground">
+          Your details for this account, the same in every workspace.
+        </p>
+      </header>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Photo</CardTitle>
+          <CardDescription>JPG, PNG or WEBP. Max 2MB.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center gap-6">
+          <Avatar className="size-20">
             <AvatarImage src={photo ?? DEFAULT_AVATAR} alt={fullName} />
             <AvatarFallback>{initialsFrom(fullName, email)}</AvatarFallback>
           </Avatar>
@@ -114,65 +123,80 @@ export function ProfileSettings() {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
-            onChange={(e) => void onPhoto(e.target.files?.[0])}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              void onPhoto(file);
+            }}
           />
-          <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={photoBusy}
+            onClick={() => fileRef.current?.click()}
+          >
             <Camera />
-            Change photo
+            {photoBusy ? "Saving…" : "Change photo"}
           </Button>
-        </div>
-      </SettingsField>
-      <Separator />
-      <SettingsField label="Full name" htmlFor="settings-full-name">
-        <Input
-          id="settings-full-name"
-          value={fullName}
-          placeholder="Full name"
-          maxLength={PROFILE_NAME_MAX}
-          onChange={(e) => setFullName(e.target.value)}
-        />
-      </SettingsField>
-      <SettingsField
-        label="Email"
-        description="Used for sign-in and account notifications"
-        htmlFor="settings-email"
-      >
-        <Input id="settings-email" value={email} placeholder="Email" readOnly />
-      </SettingsField>
-      <SettingsField label="Phone" description="Optional" htmlFor="settings-phone">
-        <Input
-          id="settings-phone"
-          type="tel"
-          value={phone}
-          placeholder="Phone"
-          maxLength={PROFILE_PHONE_MAX}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-      </SettingsField>
-      <Separator />
-      <SettingsField
-        label="Investor risk profile"
-        description="Used to personalize investment suggestions across the app"
-        htmlFor="settings-risk"
-      >
-        <Select value={riskProfile} onValueChange={setRiskProfile}>
-          <SelectTrigger id="settings-risk">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {RISK_PROFILES.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </SettingsField>
-      <div className="flex justify-end">
-        <Button type="button" onClick={() => void save()} disabled={busy}>
-          {busy ? "Saving…" : "Save Changes"}
-        </Button>
-      </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
+          }}
+        >
+          <CardHeader>
+            <CardTitle>Personal information</CardTitle>
+            <CardDescription>Your name and how to reach you.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6 md:grid-cols-2">
+            <div className="md:col-span-2">
+              <SettingsStack label="Full name" htmlFor="settings-full-name">
+                <Input
+                  id="settings-full-name"
+                  value={fullName}
+                  placeholder="Full name"
+                  maxLength={PROFILE_NAME_MAX}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </SettingsStack>
+            </div>
+            <div className="grid content-start gap-2">
+              <SettingsStack label="Email" htmlFor="settings-email">
+                <Input
+                  id="settings-email"
+                  value={email}
+                  placeholder="Email"
+                  readOnly
+                  className="bg-muted"
+                />
+              </SettingsStack>
+              <p className="text-sm text-muted-foreground">Used for sign-in.</p>
+            </div>
+            <div className="grid content-start gap-2">
+              <SettingsStack label="Phone" htmlFor="settings-phone">
+                <Input
+                  id="settings-phone"
+                  type="tel"
+                  value={phone}
+                  placeholder="Phone"
+                  maxLength={PROFILE_PHONE_MAX}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </SettingsStack>
+              <p className="text-sm text-muted-foreground">Optional.</p>
+            </div>
+          </CardContent>
+          <CardFooter className="justify-end border-t pt-6">
+            <Button type="submit" disabled={busy}>
+              {busy ? "Saving…" : "Save changes"}
+            </Button>
+          </CardFooter>
+        </form>
+      </Card>
     </div>
   );
 }

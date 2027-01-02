@@ -20,79 +20,98 @@ export interface PlaidTransaction {
   amount: number;
   date: string;
   name: string;
-  merchant_name: string | null;
+  merchant_name?: string | null;
   pending: boolean;
-  personal_finance_category?: { primary?: string | null } | null;
+  personal_finance_category?: { primary?: string | null; detailed?: string | null } | null;
 }
 
-export interface PlaidItemTokens {
-  item_id: string;
-  access_token: string;
+export interface TransactionChanges {
+  upserts: PlaidTransaction[];
+  removed: string[];
+  cursor: string | null;
+  historyReady: boolean;
 }
 
-function plaidEnv(): "sandbox" | "development" | "production" {
+export class PlaidError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+  ) {
+    super(message);
+    this.name = "PlaidError";
+  }
+}
+
+/** Plaid can only go back this far if it is asked when the bank is first linked. */
+const HISTORY_DAYS = 365;
+
+export function plaidEnv(): "sandbox" | "production" {
   const value = process.env["PLAID_ENV"]?.trim().toLowerCase();
-  if (value === "production" || value === "development") return value;
-  return "sandbox";
-}
-
-function plaidHost(): string {
-  const env = plaidEnv();
-  if (env === "production") return "https://production.plaid.com";
-  if (env === "development") return "https://development.plaid.com";
-  return "https://sandbox.plaid.com";
+  if (!value || value === "sandbox") return "sandbox";
+  if (value === "production") return "production";
+  throw new Error('PLAID_ENV must be "sandbox" or "production".');
 }
 
 export function plaidConfigured(): boolean {
-  return Boolean(process.env["PLAID_CLIENT_ID"]?.trim() && process.env["PLAID_SECRET"]?.trim());
+  return ["PLAID_CLIENT_ID", "PLAID_SECRET", "PLAID_TOKEN_KEY"].every((name) =>
+    Boolean(process.env[name]?.trim()),
+  );
 }
 
 async function plaidRequest<T>(path: string, body: Record<string, unknown>): Promise<T> {
-  const clientId = process.env["PLAID_CLIENT_ID"]?.trim() ?? "";
-  const secret = process.env["PLAID_SECRET"]?.trim() ?? "";
-  if (!clientId || !secret) {
-    throw new Error("Plaid is not configured. Add PLAID_CLIENT_ID and PLAID_SECRET.");
+  if (!plaidConfigured()) {
+    throw new Error(
+      "Plaid is not configured. Add PLAID_CLIENT_ID, PLAID_SECRET, and PLAID_TOKEN_KEY.",
+    );
   }
-  const response = await fetch(`${plaidHost()}${path}`, {
+  const response = await fetch(`https://${plaidEnv()}.plaid.com${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ client_id: clientId, secret, ...body }),
+    body: JSON.stringify({
+      client_id: process.env["PLAID_CLIENT_ID"]?.trim(),
+      secret: process.env["PLAID_SECRET"]?.trim(),
+      ...body,
+    }),
   });
-  const payload = (await response.json()) as T & {
+  const payload = (await response.json().catch(() => ({}))) as T & {
     error_message?: string;
     error_code?: string;
-    display_message?: string;
+    display_message?: string | null;
   };
   if (!response.ok) {
-    throw new Error(
-      payload.display_message ||
-        payload.error_message ||
-        payload.error_code ||
-        "Plaid request failed.",
+    throw new PlaidError(
+      payload.display_message || payload.error_message || "Plaid request failed.",
+      payload.error_code ?? `HTTP_${response.status}`,
     );
   }
   return payload;
 }
 
-export async function createLinkToken(userId: string): Promise<string> {
+/** With an access token, Link opens in update mode so the person can sign in to that bank again. */
+export async function createLinkToken(userId: string, accessToken?: string): Promise<string> {
   const created = await plaidRequest<{ link_token: string }>("/link/token/create", {
     user: { client_user_id: userId },
     client_name: "Satellite",
-    products: ["transactions"],
     country_codes: ["US"],
     language: "en",
-    account_filters: {
-      depository: { account_subtypes: ["checking", "savings"] },
-      credit: { account_subtypes: ["credit card"] },
-    },
+    ...(accessToken
+      ? { access_token: accessToken }
+      : {
+          products: ["transactions"],
+          transactions: { days_requested: HISTORY_DAYS },
+          account_filters: {
+            depository: { account_subtypes: ["checking", "savings"] },
+            credit: { account_subtypes: ["credit card"] },
+          },
+        }),
   });
   return created.link_token;
 }
 
-export async function exchangePublicToken(publicToken: string): Promise<PlaidItemTokens> {
-  return plaidRequest<PlaidItemTokens>("/item/public_token/exchange", {
-    public_token: publicToken,
-  });
+export async function exchangePublicToken(
+  publicToken: string,
+): Promise<{ item_id: string; access_token: string }> {
+  return plaidRequest("/item/public_token/exchange", { public_token: publicToken });
 }
 
 export async function getAccounts(accessToken: string): Promise<{
@@ -109,10 +128,7 @@ export async function getInstitutionName(
   try {
     const result = await plaidRequest<{ institution: { name: string } }>(
       "/institutions/get_by_id",
-      {
-        institution_id: institutionId,
-        country_codes: ["US"],
-      },
+      { institution_id: institutionId, country_codes: ["US"] },
     );
     return result.institution.name || "Bank";
   } catch {
@@ -120,47 +136,69 @@ export async function getInstitutionName(
   }
 }
 
-function isoDaysAgo(days: number): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() - days);
-  return date.toISOString().slice(0, 10);
+interface SyncPage {
+  added: PlaidTransaction[];
+  modified: PlaidTransaction[];
+  removed: { transaction_id: string }[];
+  next_cursor: string;
+  has_more: boolean;
+  transactions_update_status?: string;
 }
 
-export async function getTransactions(accessToken: string): Promise<PlaidTransaction[]> {
-  const start = isoDaysAgo(90);
-  const end = new Date().toISOString().slice(0, 10);
-  const out: PlaidTransaction[] = [];
-  for (let attempt = 0; attempt < 6; attempt++) {
+/** Everything that changed since `cursor`. A null cursor reads the full history. */
+export async function getTransactionChanges(
+  accessToken: string,
+  cursor: string | null,
+): Promise<TransactionChanges> {
+  for (let attempt = 1; ; attempt++) {
+    const upserts = new Map<string, PlaidTransaction>();
+    const removed = new Set<string>();
+    let next = cursor;
     try {
-      let offset = 0;
-      let total = Infinity;
-      while (offset < total && offset < 2000) {
-        const page = await plaidRequest<{
-          transactions: PlaidTransaction[];
-          total_transactions: number;
-        }>("/transactions/get", {
+      for (;;) {
+        const page: SyncPage = await plaidRequest("/transactions/sync", {
           access_token: accessToken,
-          start_date: start,
-          end_date: end,
-          options: { count: 500, offset },
+          count: 500,
+          ...(next ? { cursor: next } : {}),
         });
-        out.push(...page.transactions);
-        total = page.total_transactions;
-        offset += page.transactions.length;
-        if (page.transactions.length === 0) break;
+        for (const row of [...page.added, ...page.modified]) {
+          upserts.set(row.transaction_id, row);
+          removed.delete(row.transaction_id);
+        }
+        for (const row of page.removed) {
+          upserts.delete(row.transaction_id);
+          removed.add(row.transaction_id);
+        }
+        next = page.next_cursor || null;
+        if (!page.has_more) {
+          return {
+            upserts: [...upserts.values()],
+            removed: [...removed],
+            cursor: next,
+            historyReady: page.transactions_update_status === "HISTORICAL_UPDATE_COMPLETE",
+          };
+        }
       }
-      return out;
     } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      if (!/PRODUCT_NOT_READY|not ready/i.test(message) || attempt === 5) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      // The data moved while paging. Plaid requires starting over from the first page.
+      const moved =
+        error instanceof PlaidError &&
+        error.code === "TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION";
+      if (!moved || attempt === 3) throw error;
     }
   }
-  return out;
 }
 
 export async function removeItem(accessToken: string): Promise<void> {
-  await plaidRequest("/item/remove", { access_token: accessToken });
+  try {
+    await plaidRequest("/item/remove", { access_token: accessToken });
+  } catch (error) {
+    // Already gone, or made in Plaid's other environment. Either way there is nothing to remove.
+    const gone =
+      error instanceof PlaidError &&
+      ["ITEM_NOT_FOUND", "INVALID_ACCESS_TOKEN"].includes(error.code);
+    if (!gone) throw error;
+  }
 }
 
 export function accountKind(type: string): "cash" | "credit" | "investment" | "other" {

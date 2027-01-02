@@ -2,6 +2,8 @@
 -- Run this in the Supabase SQL editor after you are ready to persist money and project spans
 -- in the database. Until then the Economics page keeps the same records in the browser.
 
+-- ran on Jan 1 2027
+
 create table if not exists public.economy_entries (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,

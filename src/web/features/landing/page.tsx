@@ -7,7 +7,6 @@ import {
   HomePreview,
   ImageryPreview,
   ProjectsPreview,
-  QuantifiedPreview,
   RelationshipsPreview,
   WorldPreview,
 } from "@/features/landing/landing-previews";
@@ -15,19 +14,20 @@ import { LandingPlanet } from "@/features/landing/landing-planet";
 import { LandingReveal } from "@/features/landing/landing-reveal";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const FEATURES = [
   { href: "#world", label: "World" },
   { href: "#relationships", label: "Relationships" },
   { href: "#projects", label: "Projects" },
   { href: "#economics", label: "Economics" },
-  { href: "#quantified-self", label: "Quantified Self" },
   { href: "#imagery", label: "Imagery" },
 ] as const;
 
 export function Landing() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -215,16 +215,8 @@ export function Landing() {
           preview={<EconomicsPreview />}
         />
         <Feature
-          id="quantified-self"
-          index="05"
-          kicker="Quantified Self"
-          title="The day, then the week."
-          copy="The day comes first: food, significant actions, milestones, sleep, and mood. Then the week opens beside it. Habits stay close to the calendar, including Apple Calendar when you connect it, so a streak is something you can see rather than a number in another app."
-          preview={<QuantifiedPreview />}
-        />
-        <Feature
           id="imagery"
-          index="06"
+          index="05"
           kicker="Imagery"
           title="Memories, line by line."
           copy="A memory starts as one vivid line. Attach it to a group, then open the rest of the scene when you want the full picture. The short line is enough to bring the moment back, and the longer note is there when the line is not enough."
@@ -232,7 +224,7 @@ export function Landing() {
         />
         <Feature
           id="home"
-          index="07"
+          index="06"
           kicker="Home"
           title="One person. The thoughts still open."
           copy="Home starts the day with someone to think of, and the conversations still unfinished. The map can be large. The morning stays small: one person, a few open thoughts, and a way back into the rest of the orbit."
@@ -266,28 +258,38 @@ export function Landing() {
       </main>
 
       <footer className="relative z-10 border-t border-white/10">
-        <div className="mx-auto flex max-w-[1710px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-white/55 sm:px-8 lg:px-12">
-          <BrandMark className="h-6 w-auto" />
-          <p className="text-xs text-white/40">
-            Planet textures by{" "}
-            <a
-              href="https://www.solarsystemscope.com/textures/"
-              className="underline underline-offset-2 hover:text-white"
-            >
-              Solar System Scope
-            </a>
-            , CC BY 4.0
-          </p>
-          <div className="flex items-center gap-5">
-            <Link to="/auth" className="hover:text-white">
-              Sign in
-            </Link>
-            <Link to="/signup" className="hover:text-white">
-              Get started
-            </Link>
+        <div className="mx-auto flex max-w-[1710px] flex-col gap-5 px-5 py-7 text-sm text-white/55 sm:px-8 lg:px-12">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-xs text-white/45">© 2027 Satellite</p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+              <Link to="/privacy-policy" className="hover:text-white">Privacy</Link>
+              <Link to="/terms-conditions" className="hover:text-white">Terms</Link>
+              <button type="button" onClick={() => setCookieSettingsOpen(true)} className="hover:text-white">
+                Cookie settings
+              </button>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            <BrandMark className="h-6 w-auto" />
+            <p className="text-xs text-white/40">
+              Planet textures by{" "}
+              <a href="https://www.solarsystemscope.com/textures/" className="underline underline-offset-2 hover:text-white">Solar System Scope</a>, CC BY 4.0
+            </p>
+            <div className="flex items-center gap-5 text-xs">
+              <Link to="/auth" className="hover:text-white">Sign in</Link>
+              <Link to="/signup" className="hover:text-white">Get started</Link>
+            </div>
           </div>
         </div>
       </footer>
+      <Dialog open={cookieSettingsOpen} onOpenChange={setCookieSettingsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cookie settings</DialogTitle>
+            <DialogDescription>Satellite uses essential storage to keep your account signed in and the app working. These cookies cannot be turned off here. We do not currently use optional advertising cookies.</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

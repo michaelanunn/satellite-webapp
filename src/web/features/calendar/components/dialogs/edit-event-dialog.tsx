@@ -104,7 +104,7 @@ export function EditEventDialog({ children, event }: IProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Event</DialogTitle>
-          <DialogDescription>Changes are saved to Apple Calendar.</DialogDescription>
+          <DialogDescription>Changes are saved to your Satellite calendar in this browser.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>

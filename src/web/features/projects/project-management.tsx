@@ -14,6 +14,7 @@ import {
   PROJECT_STATUSES,
   PROJECT_STATUS_LABEL,
   deleteProjectGroup,
+  PROJECT_BOARD_REPLACED,
   readProjectBoard,
   rowFor,
   writeProjectBoard,
@@ -94,8 +95,13 @@ export function ProjectManagement({
 
   useEffect(() => {
     const reload = () => setProjects(listProjects());
+    const reloadBoard = () => setBoard(readProjectBoard());
     window.addEventListener("satellite-projects", reload);
-    return () => window.removeEventListener("satellite-projects", reload);
+    window.addEventListener(PROJECT_BOARD_REPLACED, reloadBoard);
+    return () => {
+      window.removeEventListener("satellite-projects", reload);
+      window.removeEventListener(PROJECT_BOARD_REPLACED, reloadBoard);
+    };
   }, []);
   const saveBoard = (update: (prev: ProjectBoard) => ProjectBoard) => {
     setBoard((prev) => {

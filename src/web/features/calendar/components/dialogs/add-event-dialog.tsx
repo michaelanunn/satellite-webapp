@@ -100,7 +100,7 @@ export function AddEventDialog({ children, startDate, startTime }: IProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add New Event</DialogTitle>
-          <DialogDescription>This event is saved to Apple Calendar.</DialogDescription>
+          <DialogDescription>This event is saved to your Satellite calendar in this browser.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>

@@ -3,10 +3,9 @@ import {
   BankTablesMissing,
   clearBankSnapshot,
   loadBankSnapshot,
-  saveBankSnapshot,
+  setBankItemAutoSync,
 } from "@/lib/api/bank";
-import { localClearBank, localLoadBank, localSaveBank } from "@/lib/bank/bank-local";
-import { buildDemoBank } from "@/lib/core/spending-demo";
+import { localClearBank, localLoadBank } from "@/lib/bank/bank-local";
 import { EMPTY_BANK_SNAPSHOT, type BankSnapshot } from "@/lib/core/spending";
 import { dataWorkspaceId } from "@/lib/projects/space-local";
 
@@ -39,25 +38,14 @@ export async function loadBank(workspaceId?: string | null): Promise<BankSnapsho
   return (await remoteAvailable()) ? loadBankSnapshot(supabase) : localLoadBank(null);
 }
 
-export async function persistBank(
-  snapshot: BankSnapshot,
-  workspaceId?: string | null,
-): Promise<BankSnapshot> {
-  const space = isolatedSpace(workspaceId);
-  if (space) return localSaveBank(snapshot, space);
-  return (await remoteAvailable())
-    ? saveBankSnapshot(supabase, snapshot)
-    : localSaveBank(snapshot, null);
-}
-
-export async function connectDemoBank(workspaceId?: string | null): Promise<BankSnapshot> {
-  return persistBank(buildDemoBank(), workspaceId);
-}
-
 export async function disconnectBank(workspaceId?: string | null): Promise<BankSnapshot> {
   const space = isolatedSpace(workspaceId);
   if (space) localClearBank(space);
   else if (await remoteAvailable()) await clearBankSnapshot(supabase);
   else localClearBank(null);
   return { ...EMPTY_BANK_SNAPSHOT, profile: { ...EMPTY_BANK_SNAPSHOT.profile } };
+}
+
+export async function setAutoSync(itemId: string, on: boolean): Promise<void> {
+  await setBankItemAutoSync(supabase, itemId, on);
 }

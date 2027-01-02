@@ -46,6 +46,7 @@ export function buildDemoBank(now = new Date()): BankSnapshot {
     {
       id: checking,
       stripe_account_id: null,
+      plaid_item_id: null,
       institution_name: "Bank of America",
       display_name: "Advantage Debit",
       last4: "4242",
@@ -59,6 +60,7 @@ export function buildDemoBank(now = new Date()): BankSnapshot {
     {
       id: savings,
       stripe_account_id: null,
+      plaid_item_id: null,
       institution_name: "Ally",
       display_name: "Online Savings",
       last4: "1881",
@@ -72,6 +74,7 @@ export function buildDemoBank(now = new Date()): BankSnapshot {
     {
       id: credit,
       stripe_account_id: null,
+      plaid_item_id: null,
       institution_name: "Capital One",
       display_name: "Venture Card",
       last4: "1005",
@@ -121,9 +124,9 @@ export function buildDemoBank(now = new Date()): BankSnapshot {
     profile: {
       source: "demo",
       stripe_customer_id: null,
-      plaid_items: [],
       last_synced_at: now.toISOString(),
     },
+    items: [],
     accounts,
     transactions,
   };

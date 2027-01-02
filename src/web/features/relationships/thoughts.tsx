@@ -5,14 +5,16 @@ import { toast } from "sonner";
 import { useRedact } from "@/hooks/use-redact";
 import { supabase } from "@/integrations/supabase/client";
 import { addThought, removeThought } from "@/lib/api/thoughts";
-import { THOUGHT_MAX } from "@/lib/core/home";
+import { formatThoughtAge, thoughtAgeDays, THOUGHT_MAX } from "@/lib/core/home";
 import { thoughtsQuery } from "@/lib/queries";
+import { useToday } from "@/hooks/use-today";
 
 /** The little list of things to say at the next conversation, on a person's page. */
 export function PersonThoughts({ id }: { id: string }) {
   const { data: thoughts = [], error, isPending } = useQuery(thoughtsQuery());
   const queryClient = useQueryClient();
   const redact = useRedact();
+  const today = useToday();
   const [body, setBody] = useState("");
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["thoughts"] });
   const onError = (e: unknown) => toast.error(e instanceof Error ? e.message : "That didn't save");
@@ -48,9 +50,12 @@ export function PersonThoughts({ id }: { id: string }) {
         <ul className="mb-2 grid gap-2">
           {mine.map((t) => (
             <li key={t.id} className="flex items-start gap-3 text-sm">
-              <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">
-                {redact.text(t.body)}
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className="whitespace-pre-wrap break-words">{redact.text(t.body)}</p>
+                <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                  {formatThoughtAge(thoughtAgeDays(t.created_at, today))} ago
+                </p>
+              </div>
               {!redact.on && (
                 <button
                   type="button"

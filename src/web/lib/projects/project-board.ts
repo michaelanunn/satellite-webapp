@@ -1,3 +1,5 @@
+import { announceWorkChange } from "@/lib/projects/work-changed";
+
 export const PROJECT_STATUSES = ["todo", "doing", "spec", "done"] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
@@ -20,7 +22,9 @@ export interface ProjectBoard {
   rows: Record<string, ProjectBoardRow>;
 }
 
-const KEY = "satellite-project-board-v1";
+export const PROJECT_BOARD_KEY = "satellite-project-board-v1";
+/** Fired only by a sync. The page that edits the board already has its own changes. */
+export const PROJECT_BOARD_REPLACED = "satellite-project-board";
 const DEFAULT_GROUP = "Projects";
 
 function empty(): ProjectBoard {
@@ -33,7 +37,7 @@ function isStatus(value: unknown): value is ProjectStatus {
 
 export function readProjectBoard(): ProjectBoard {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(PROJECT_BOARD_KEY);
     if (!raw) return empty();
     const parsed = JSON.parse(raw) as ProjectBoard;
     const groups = Array.isArray(parsed.groups)
@@ -58,7 +62,14 @@ export function readProjectBoard(): ProjectBoard {
 }
 
 export function writeProjectBoard(board: ProjectBoard) {
-  localStorage.setItem(KEY, JSON.stringify(board));
+  localStorage.setItem(PROJECT_BOARD_KEY, JSON.stringify(board));
+  announceWorkChange();
+}
+
+export function replaceProjectBoard(board: ProjectBoard | null): void {
+  if (board) localStorage.setItem(PROJECT_BOARD_KEY, JSON.stringify(board));
+  else localStorage.removeItem(PROJECT_BOARD_KEY);
+  window.dispatchEvent(new Event(PROJECT_BOARD_REPLACED));
 }
 
 export function rowFor(board: ProjectBoard, id: string, createdAt: string): ProjectBoardRow {

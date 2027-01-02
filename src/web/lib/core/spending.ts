@@ -22,21 +22,26 @@ export type SpendCategory = (typeof SPEND_CATEGORIES)[number];
 export const BANK_SOURCES = ["plaid", "demo"] as const;
 export type BankSource = (typeof BANK_SOURCES)[number];
 
-export interface PlaidItemRef {
+/** One linked institution. The access token never leaves the server. */
+export interface BankItem {
   item_id: string;
-  access_token: string;
+  institution_name: string;
+  status: "active" | "reconnect";
+  history_ready: boolean;
+  auto_sync: boolean;
+  last_synced_at: string | null;
 }
 
 export interface BankProfile {
   source: BankSource | null;
   stripe_customer_id: string | null;
-  plaid_items: PlaidItemRef[];
   last_synced_at: string | null;
 }
 
 export interface BankAccount {
   id: string;
   stripe_account_id: string | null;
+  plaid_item_id: string | null;
   institution_name: string;
   display_name: string;
   last4: string;
@@ -63,6 +68,7 @@ export interface BankTransaction {
 
 export interface BankSnapshot {
   profile: BankProfile;
+  items: BankItem[];
   accounts: BankAccount[];
   transactions: BankTransaction[];
 }
@@ -92,12 +98,12 @@ export interface MonthSpend {
 export const EMPTY_BANK_PROFILE: BankProfile = {
   source: null,
   stripe_customer_id: null,
-  plaid_items: [],
   last_synced_at: null,
 };
 
 export const EMPTY_BANK_SNAPSHOT: BankSnapshot = {
   profile: { ...EMPTY_BANK_PROFILE },
+  items: [],
   accounts: [],
   transactions: [],
 };
@@ -167,6 +173,59 @@ export function categorizeSpend(description: string, direction: "in" | "out"): S
     if (rule.pattern.test(description)) return rule.category;
   }
   return "Other";
+}
+
+const PLAID_CATEGORIES: Record<string, SpendCategory> = {
+  INCOME: "Income",
+  LOAN_DISBURSEMENTS: "Transfer",
+  LOAN_PAYMENTS: "Bills",
+  TRANSFER_IN: "Transfer",
+  TRANSFER_OUT: "Transfer",
+  BANK_FEES: "Bills",
+  ENTERTAINMENT: "Entertainment",
+  FOOD_AND_DRINK: "Dining",
+  GENERAL_MERCHANDISE: "Shopping",
+  HOME_IMPROVEMENT: "Housing",
+  MEDICAL: "Health",
+  PERSONAL_CARE: "Health",
+  GENERAL_SERVICES: "Other",
+  GOVERNMENT_AND_NON_PROFIT: "Other",
+  TRANSPORTATION: "Transport",
+  TRAVEL: "Travel",
+  RENT_AND_UTILITIES: "Bills",
+};
+
+const PLAID_DETAILED: Record<string, SpendCategory> = {
+  // Paying a card moves money between accounts. The purchases were already counted.
+  LOAN_PAYMENTS_CREDIT_CARD_PAYMENT: "Transfer",
+  LOAN_PAYMENTS_MORTGAGE_PAYMENT: "Housing",
+  FOOD_AND_DRINK_GROCERIES: "Groceries",
+  GENERAL_SERVICES_INSURANCE: "Bills",
+  RENT_AND_UTILITIES_RENT: "Housing",
+};
+
+/** Plaid's own category when it has one, otherwise a guess from the description. */
+export function categoryFromPlaid(
+  category: { primary?: string | null; detailed?: string | null } | null | undefined,
+  description: string,
+  direction: "in" | "out",
+): SpendCategory {
+  return (
+    PLAID_DETAILED[category?.detailed ?? ""] ??
+    PLAID_CATEGORIES[category?.primary ?? ""] ??
+    categorizeSpend(description, direction)
+  );
+}
+
+const SYNC_EVERY_MS = 6 * 60 * 60 * 1000;
+const HISTORY_RETRY_MS = 60 * 1000;
+
+/** Older transactions arrive a minute or so after linking, so check sooner until they do. */
+export function itemNeedsSync(item: BankItem, now: number): boolean {
+  if (!item.auto_sync || item.status === "reconnect") return false;
+  if (!item.last_synced_at) return true;
+  const age = now - Date.parse(item.last_synced_at);
+  return age > (item.history_ready ? SYNC_EVERY_MS : HISTORY_RETRY_MS);
 }
 
 export function monthFromDay(day: string): string {

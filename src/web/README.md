@@ -15,7 +15,6 @@ src/web/
     layout/               Signed-in shell and sidebar
     office/               Office page
     projects/             Projects page, Goals, Companies, workspaces
-    quantified-self/      Quantified Self page
     relationships/        Relationships page
     settings/             Settings page and account sections
     world/                World page
@@ -27,7 +26,7 @@ src/web/
     api/                  Backend calls
     core/                 Domain rules with no React or DOM
     shared/               Format, colors, and image helpers
-    account/ bank/ calendar/ economics/ imagery/ projects/ quantified-self/
+    account/ bank/ calendar/ economics/ imagery/ projects/
     errors/
     queries.ts            Shared React Query definitions
     utils.ts              shadcn class helper

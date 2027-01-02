@@ -10,7 +10,6 @@ const TABS = [
   "Projects",
   "World",
   "Economics",
-  "Quantified Self",
   "Imagery",
 ] as const;
 
@@ -637,38 +636,6 @@ function PreviewRing({ year, dim }: { year: number; dim?: boolean }) {
         );
       })}
     </svg>
-  );
-}
-
-export function QuantifiedPreview() {
-  return (
-    <AppFrame active="Quantified Self">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex rounded-md border border-border p-0.5 text-sm">
-          <span className="px-3 py-1 text-muted-foreground">Week</span>
-          <span className="rounded-sm bg-accent px-3 py-1 font-medium">Day</span>
-        </div>
-        <p className="font-mono text-xs text-muted-foreground">27 December '26</p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <p className="font-display text-xl tracking-tight">Food eaten</p>
-          <p className="mt-2 text-sm text-muted-foreground">Oats, soup, bread</p>
-        </div>
-        <div>
-          <p className="font-display text-xl tracking-tight">Significant actions</p>
-          <p className="mt-2 text-sm text-muted-foreground">Walked the midway</p>
-        </div>
-        <div>
-          <p className="font-display text-xl tracking-tight">Milestones</p>
-          <p className="mt-2 text-sm text-muted-foreground">Logged the day</p>
-        </div>
-        <div>
-          <p className="font-display text-xl tracking-tight">Habits</p>
-          <p className="mt-2 text-sm text-muted-foreground">11:00 pm – 7:00 am · steady mood</p>
-        </div>
-      </div>
-    </AppFrame>
   );
 }
 

@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -14,11 +15,14 @@ import { PersonThoughts } from "@/features/relationships/thoughts";
 import { SidePage } from "@/components/shared/side-page";
 import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { updatePerson } from "@/lib/api/people";
+import { readNoteDraft, writeNoteDraft } from "@/lib/account/note-drafts";
+import { getPerson, updatePerson } from "@/lib/api/people";
+import { fossilize, trackDraft } from "@/lib/core/fossil";
 import { PERSON_NAME_MAX } from "@/lib/core/limits";
 import { PERSON_NOTES_MAX, type Person } from "@/lib/core/types";
 import { personQuery } from "@/lib/queries";
 import { useRedact } from "@/hooks/use-redact";
+import { useZonedToday, zonedToday } from "@/hooks/use-zoned-today";
 import { cn } from "@/lib/utils";
 
 const OpenPersonContext = createContext<(id: string) => void>(() => {});
@@ -149,6 +153,52 @@ function PersonPage({ person }: { person: Person }) {
   }, [name, notes, flush, redact.on]);
   useEffect(() => () => void flush(), [flush]);
 
+  // Once the day is over, what was written that day is dated and quoted.
+  const today = useZonedToday();
+  const notesBox = useRef<HTMLTextAreaElement>(null);
+  const caret = useRef<number | null>(null);
+  const fossilizing = useRef(false);
+  useEffect(() => {
+    const draft = readNoteDraft(person.id);
+    if (redact.on || !draft || draft.day >= today || fossilizing.current) return;
+    fossilizing.current = true;
+    void (async () => {
+      try {
+        // Start from what is stored, so an edit from another device is never written over.
+        const stored = await getPerson(supabase, person.id);
+        if (!stored || stored.notes !== latest.current.notes) return;
+        const next = fossilize(stored.notes, draft, PERSON_NOTES_MAX);
+        if (next === null) {
+          writeNoteDraft(person.id, null);
+          return;
+        }
+        const fresh = await updatePerson(supabase, person.id, { notes: next });
+        queryClient.setQueryData(personQuery(person.id).queryKey, fresh);
+        saved.current = { ...saved.current, notes: fresh.notes };
+        // Typed in the meantime: that text saves as usual and is dated on the next pass.
+        if (latest.current.notes !== stored.notes) return;
+        writeNoteDraft(person.id, null);
+        const box = notesBox.current;
+        if (box && document.activeElement === box) {
+          const at = box.selectionStart;
+          const added = fresh.notes.indexOf('"', draft.start) + 1 - draft.start;
+          caret.current = at > draft.start ? at + added : at;
+        }
+        latest.current = { ...latest.current, notes: fresh.notes };
+        setNotes(fresh.notes);
+      } catch {
+        // Offline, say. The draft is kept, so it is dated the next time this page opens.
+      } finally {
+        fossilizing.current = false;
+      }
+    })();
+  }, [person.id, queryClient, redact.on, status, today]);
+  useLayoutEffect(() => {
+    if (caret.current === null) return;
+    notesBox.current?.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [notes]);
+
   if (redact.on)
     return (
       <div className="px-8 py-12 sm:px-14">
@@ -179,10 +229,18 @@ function PersonPage({ person }: { person: Person }) {
       />
       <PersonThoughts id={person.id} />
       <textarea
+        ref={notesBox}
         aria-label="Notes"
         value={notes}
         maxLength={PERSON_NOTES_MAX}
-        onChange={(e) => setNotes(e.target.value)}
+        onChange={(e) => {
+          const next = e.target.value;
+          writeNoteDraft(
+            person.id,
+            trackDraft(readNoteDraft(person.id), notes, next, zonedToday()),
+          );
+          setNotes(next);
+        }}
         placeholder="Write anything about them…"
         className="mt-6 min-h-[60vh] w-full flex-1 resize-none border-0 bg-transparent text-[15px] leading-7 outline-hidden placeholder:text-muted-foreground/60"
       />

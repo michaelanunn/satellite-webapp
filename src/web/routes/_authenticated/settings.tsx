@@ -16,12 +16,12 @@ export const Route = createFileRoute("/_authenticated/settings")({
       { title: "Settings" },
       {
         name: "description",
-        content: "Profile, security, notifications, and privacy for your account.",
+        content: "General, connected accounts, and privacy for your account.",
       },
       { property: "og:title", content: "Settings" },
       {
         property: "og:description",
-        content: "Profile, security, notifications, and privacy for your account.",
+        content: "General, connected accounts, and privacy for your account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

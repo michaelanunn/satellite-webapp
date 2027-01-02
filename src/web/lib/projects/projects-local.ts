@@ -1,6 +1,7 @@
 import { GOAL_TITLE_MAX } from "@/lib/core/limits";
 import { isProjectDate } from "@/lib/core/project-dates";
 import { GOAL_ICON_DEFAULT, GOAL_NOTES_MAX, GOAL_ONE_LINER_MAX } from "@/lib/core/world";
+import { announceWorkChange } from "@/lib/projects/work-changed";
 
 export interface Project {
   id: string;
@@ -24,7 +25,7 @@ export interface ProjectInput {
   person_ids: string[];
 }
 
-const KEY = "satellite-projects-v1";
+export const PROJECTS_KEY = "satellite-projects-v1";
 
 function cleanTitle(title: string) {
   return title.replace(/\s+/g, " ").trim().slice(0, GOAL_TITLE_MAX);
@@ -32,7 +33,7 @@ function cleanTitle(title: string) {
 
 function read(): Project[] {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(PROJECTS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as { projects?: Project[] };
     if (!Array.isArray(parsed.projects)) return [];
@@ -62,7 +63,14 @@ function read(): Project[] {
 }
 
 function write(projects: Project[]) {
-  localStorage.setItem(KEY, JSON.stringify({ projects }));
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify({ projects }));
+  announceWorkChange();
+}
+
+/** Puts a synced copy in place and tells open pages to reread it. */
+export function replaceProjects(projects: Project[]): void {
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify({ projects }));
+  window.dispatchEvent(new Event("satellite-projects"));
 }
 
 export function listProjects(): Project[] {

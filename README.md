@@ -8,6 +8,9 @@ Try the live site
 ![App Screenshot](public/demo/landing.png)
 ### https://getsatellite.lol
 
+Feature coming soon: Interactive office
+![App Screenshot](public/demo/office_prototype.png)
+
 ## Local Usage
 
 #### Optional step : For those that do not have the node package installed

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Download, ExternalLink, Plug, Trash2 } from "lucide-react";
+import { ExternalLink, Plug, Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { SettingsHeading } from "@/features/settings/fields";
 import {
@@ -13,28 +14,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
-import { clearAccountRecords, downloadJson, exportAccountData } from "@/lib/account/account-data";
-import { readAccountPrefs, writeAccountPrefs } from "@/lib/account/account-prefs";
+import { Button } from "@/components/ui/button";
+import { clearAccountRecords } from "@/lib/account/account-data";
 
 export function PrivacySettings({ onDeleted }: { onDeleted: () => void }) {
-  const [sharing, setSharing] = useState(() => readAccountPrefs().dataSharing);
   const [busy, setBusy] = useState(false);
-
-  const exportData = async () => {
-    setBusy(true);
-    try {
-      const data = await exportAccountData();
-      downloadJson(`satellite-export-${new Date().toISOString().slice(0, 10)}.json`, data);
-      toast.success("Export downloaded");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not export your data");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const deleteAccount = async () => {
     setBusy(true);
@@ -53,99 +38,8 @@ export function PrivacySettings({ onDeleted }: { onDeleted: () => void }) {
     <div className="flex flex-col gap-6">
       <SettingsHeading
         title="Privacy & Data"
-        lead="Control your data, sharing preferences and account lifecycle"
+        lead="Review privacy information and manage your account"
       />
-      <div className="flex flex-col gap-4">
-        <div>
-          <p className="text-sm font-medium">Export my data</p>
-          <p className="text-xs text-muted-foreground">Download a copy of your data</p>
-        </div>
-        <div>
-          <Button type="button" variant="outline" onClick={() => void exportData()} disabled={busy}>
-            <Download />
-            Export My Data
-          </Button>
-        </div>
-      </div>
-      <Separator />
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-medium">Data sharing</h3>
-          <p className="text-sm text-muted-foreground">
-            Allow anonymized usage data to be shared with third parties to improve the app
-          </p>
-        </div>
-        <Switch
-          checked={sharing}
-          onCheckedChange={(value) => {
-            setSharing(value);
-            writeAccountPrefs({ ...readAccountPrefs(), dataSharing: value });
-          }}
-          aria-label="Data sharing"
-        />
-      </div>
-      <Separator />
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-medium">Transaction history</h3>
-            <p className="text-sm text-muted-foreground">
-              Permanently delete all recorded transactions
-            </p>
-          </div>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button type="button" variant="outline" size="sm">
-                Clear
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Clear transaction history?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Permanently delete all recorded transactions.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => toast.success("Transaction history cleared")}>
-                  Clear
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-medium">Notification history</h3>
-            <p className="text-sm text-muted-foreground">
-              Permanently delete your past notification log
-            </p>
-          </div>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button type="button" variant="outline" size="sm">
-                Clear
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Clear notification history?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Permanently delete your past notification log.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => toast.success("Notification history cleared")}>
-                  Clear
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </div>
-      <Separator />
       <div className="flex flex-col gap-4">
         <div>
           <h3 className="text-sm font-medium">Third-party app permissions</h3>
@@ -174,20 +68,20 @@ export function PrivacySettings({ onDeleted }: { onDeleted: () => void }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-4">
-          <a
-            href="#privacy"
+          <Link
+            to="/privacy-policy"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
           >
             Privacy Policy
             <ExternalLink className="size-3.5" />
-          </a>
-          <a
-            href="#terms"
+          </Link>
+          <Link
+            to="/terms-conditions"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
           >
             Terms of Service
             <ExternalLink className="size-3.5" />
-          </a>
+          </Link>
         </div>
       </div>
       <Separator />

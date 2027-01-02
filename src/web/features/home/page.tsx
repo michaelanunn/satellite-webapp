@@ -10,7 +10,14 @@ import { useToday } from "@/hooks/use-today";
 import { supabase } from "@/integrations/supabase/client";
 import { addQuote, removeQuote } from "@/lib/api/quotes";
 import { addThought } from "@/lib/api/thoughts";
-import { openLoops, QUOTE_AUTHOR_MAX, QUOTE_MAX, THOUGHT_MAX } from "@/lib/core/home";
+import {
+  formatThoughtAge,
+  openLoops,
+  QUOTE_AUTHOR_MAX,
+  QUOTE_MAX,
+  thoughtAgeDays,
+  THOUGHT_MAX,
+} from "@/lib/core/home";
 import { PERSON_NAME_MAX } from "@/lib/core/limits";
 import { personOfDay } from "@/lib/core/world";
 import { allPeopleQuery, quotesQuery, thoughtsQuery } from "@/lib/queries";
@@ -60,6 +67,9 @@ export function HomePage() {
                 />
                 <span className="font-mono text-[11px] text-muted-foreground">
                   {waiting.length}
+                </span>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  oldest {formatThoughtAge(thoughtAgeDays(waiting[0]!.created_at, day))}
                 </span>
               </li>
             ))}

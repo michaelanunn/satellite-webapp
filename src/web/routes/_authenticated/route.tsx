@@ -1,5 +1,6 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/features/layout/app-shell";
+import { WorkSync } from "@/features/layout/work-sync";
 import { PersonPanelProvider } from "@/features/relationships/person-panel";
 import { supabase } from "@/integrations/supabase/client";
 import { needsOnboarding } from "@/lib/account/profile-store";
@@ -34,6 +35,7 @@ function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
   return (
     <PersonPanelProvider>
+      <WorkSync key={user.id} user={user} />
       <AppShell email={user.email}>
         <Outlet />
       </AppShell>

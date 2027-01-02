@@ -10,6 +10,7 @@ import {
 import { GripVertical, Palette, X } from "lucide-react";
 import { toast } from "sonner";
 import { CardFilter } from "@/components/shared/card-filter";
+import { GroupHeadingPage } from "@/components/shared/group-heading-page";
 import { SidePage } from "@/components/shared/side-page";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SheetTitle } from "@/components/ui/sheet";
@@ -53,6 +54,15 @@ export function ImageryPage() {
   const [query, setQuery] = useState("");
   const [newGroup, setNewGroup] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [headingKey, setHeadingKey] = useState<string | null>(null);
+  const openMemory = (id: string) => {
+    setHeadingKey(null);
+    setOpenId(id);
+  };
+  const openHeading = (key: string) => {
+    setOpenId(null);
+    setHeadingKey(key);
+  };
   const open = board.memories.find((memory) => memory.id === openId) ?? null;
 
   const reload = () => setBoard(readImageryBoard());
@@ -74,6 +84,20 @@ export function ImageryPage() {
     [...board.groups.map((group) => group.id), ...(hasOrbit ? [IMAGERY_ORBIT_KEY] : [])],
     board.note_order,
   );
+
+  const renameHeading = (key: string, name: string) => {
+    try {
+      if (key === IMAGERY_ORBIT_KEY) saveImageryBoard({ orbit_name: name });
+      else renameMemoryGroup(key, name);
+      reload();
+    } catch (error) {
+      onError(error);
+    }
+  };
+  const headingName =
+    headingKey === IMAGERY_ORBIT_KEY
+      ? board.orbit_name
+      : board.groups.find((group) => group.id === headingKey)?.name;
 
   const addGroup = (event: FormEvent) => {
     event.preventDefault();
@@ -126,6 +150,10 @@ export function ImageryPage() {
         />
       </div>
 
+      <p className="mb-4 text-muted-foreground">
+        Try to be as vivid as possible when describing the memory
+      </p>
+
       <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] items-start gap-4">
         {noteKeys
           .filter((key) => !board.hidden.includes(key))
@@ -147,19 +175,8 @@ export function ImageryPage() {
                 tilt={tilt}
                 memories={inGroup(group.id)}
                 selectedId={openId}
-                onSelect={setOpenId}
-                {...(redact.on
-                  ? {}
-                  : {
-                      onRename: (name: string) => {
-                        try {
-                          renameMemoryGroup(group.id, name);
-                          reload();
-                        } catch (error) {
-                          onError(error);
-                        }
-                      },
-                    })}
+                onSelect={openMemory}
+                {...(redact.on ? {} : { onOpenHeading: () => openHeading(key) })}
                 onColor={(color) => {
                   setMemoryGroupColor(group.id, color);
                   reload();
@@ -172,7 +189,7 @@ export function ImageryPage() {
                   try {
                     const memory = createMemory(line, group.id);
                     reload();
-                    setOpenId(memory.id);
+                    openMemory(memory.id);
                   } catch (error) {
                     onError(error);
                   }
@@ -203,20 +220,13 @@ export function ImageryPage() {
                 tilt={tilt}
                 memories={loose}
                 selectedId={openId}
-                onSelect={setOpenId}
-                {...(redact.on
-                  ? {}
-                  : {
-                      onRename: (name: string) => {
-                        saveImageryBoard({ orbit_name: name });
-                        reload();
-                      },
-                    })}
+                onSelect={openMemory}
+                {...(redact.on ? {} : { onOpenHeading: () => openHeading(key) })}
                 onAdd={(line) => {
                   try {
                     const memory = createMemory(line, null);
                     reload();
-                    setOpenId(memory.id);
+                    openMemory(memory.id);
                   } catch (error) {
                     onError(error);
                   }
@@ -254,6 +264,16 @@ export function ImageryPage() {
         </form>
       </div>
 
+      <GroupHeadingPage
+        target={
+          headingKey !== null && headingName !== undefined && !redact.on
+            ? { key: headingKey, name: headingName }
+            : null
+        }
+        maxLength={MEMORY_GROUP_MAX}
+        onRename={renameHeading}
+        onClose={() => setHeadingKey(null)}
+      />
       <SidePage open={open !== null} onClose={() => setOpenId(null)}>
         {open && (
           <MemoryPage
@@ -279,7 +299,7 @@ function MemoryNote({
   selectedId,
   onSelect,
   onAdd,
-  onRename,
+  onOpenHeading,
   onColor,
   onDelete,
   onRemove,
@@ -295,7 +315,8 @@ function MemoryNote({
   selectedId: string | null;
   onSelect: (id: string) => void;
   onAdd: (line: string) => void;
-  onRename?: (name: string) => void;
+  /** Clicking the name opens it for editing; absent in the private view. */
+  onOpenHeading?: () => void;
   onColor?: (color: number) => void;
   onDelete?: () => void;
   onRemove: (memory: Memory) => void;
@@ -382,22 +403,17 @@ function MemoryNote({
         >
           <GripVertical className="size-3.5" />
         </span>
-        {onRename ? (
-          <input
-            key={title}
-            aria-label="Group name"
-            defaultValue={title}
-            maxLength={MEMORY_GROUP_MAX}
-            onBlur={(event) => {
-              const next = event.target.value.trim();
-              if (next && next !== title) onRename(next);
-              else event.target.value = title;
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
-            }}
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm font-semibold outline-hidden focus-visible:underline"
-          />
+        {onOpenHeading ? (
+          <h2 className="min-w-0 flex-1 text-sm font-semibold">
+            <button
+              type="button"
+              title="Edit the group name"
+              onClick={onOpenHeading}
+              className="block w-full truncate text-left hover:underline"
+            >
+              {title}
+            </button>
+          </h2>
         ) : (
           <h2 className="min-w-0 flex-1 text-sm font-semibold">{title}</h2>
         )}

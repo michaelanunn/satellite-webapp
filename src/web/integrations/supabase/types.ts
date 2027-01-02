@@ -246,6 +246,7 @@ export type Database = {
           institution_name: string;
           kind: string;
           last4: string;
+          plaid_item_id: string | null;
           status: string;
           stripe_account_id: string | null;
           subtype: string;
@@ -262,6 +263,7 @@ export type Database = {
           institution_name?: string;
           kind?: string;
           last4?: string;
+          plaid_item_id?: string | null;
           status?: string;
           stripe_account_id?: string | null;
           subtype?: string;
@@ -277,6 +279,7 @@ export type Database = {
           institution_name?: string;
           kind?: string;
           last4?: string;
+          plaid_item_id?: string | null;
           status?: string;
           stripe_account_id?: string | null;
           subtype?: string;
@@ -284,10 +287,52 @@ export type Database = {
         };
         Relationships: [];
       };
+      bank_items: {
+        Row: {
+          access_token_cipher: string;
+          auto_sync: boolean;
+          created_at: string;
+          cursor: string | null;
+          history_ready: boolean;
+          institution_id: string | null;
+          institution_name: string;
+          item_id: string;
+          last_synced_at: string | null;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          access_token_cipher: string;
+          auto_sync?: boolean;
+          created_at?: string;
+          cursor?: string | null;
+          history_ready?: boolean;
+          institution_id?: string | null;
+          institution_name?: string;
+          item_id: string;
+          last_synced_at?: string | null;
+          status?: string;
+          user_id?: string;
+        };
+        Update: {
+          access_token_cipher?: string;
+          auto_sync?: boolean;
+          created_at?: string;
+          cursor?: string | null;
+          history_ready?: boolean;
+          institution_id?: string | null;
+          institution_name?: string;
+          item_id?: string;
+          last_synced_at?: string | null;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       bank_profile: {
         Row: {
           last_synced_at: string | null;
-          plaid_items: Json;
           source: string | null;
           stripe_customer_id: string | null;
           updated_at: string;
@@ -296,7 +341,6 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           last_synced_at?: string | null;
-          plaid_items?: Json;
           source?: string | null;
           stripe_customer_id?: string | null;
           updated_at?: string;
@@ -304,7 +348,6 @@ export type Database = {
         };
         Update: {
           last_synced_at?: string | null;
-          plaid_items?: Json;
           source?: string | null;
           stripe_customer_id?: string | null;
           updated_at?: string;
@@ -704,6 +747,31 @@ export type Database = {
           points?: string;
           user_id?: string;
           width?: number;
+        };
+        Relationships: [];
+      };
+      user_documents: {
+        Row: {
+          data: Json;
+          id: string;
+          kind: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          data: Json;
+          id: string;
+          kind: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          data?: Json;
+          id?: string;
+          kind?: string;
+          updated_at?: string;
+          user_id?: string;
         };
         Relationships: [];
       };

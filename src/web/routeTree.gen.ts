@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedDebriefRouteImport } from './routes/_authenticated/debrief'
@@ -22,11 +24,11 @@ import { Route as AuthenticatedEconomicsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedImageryRouteImport } from './routes/_authenticated/imagery'
+import { Route as AuthenticatedMilestonesRouteImport } from './routes/_authenticated/milestones'
 import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated/office'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
-import { Route as AuthenticatedQuantifiedSelfRouteImport } from './routes/_authenticated/quantified-self'
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedRelationshipsRouteImport } from './routes/_authenticated/relationships'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
@@ -34,9 +36,6 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedWorldRouteImport } from './routes/_authenticated/world'
 import { Route as AuthenticatedCardsIndexRouteImport } from './routes/_authenticated/cards.index'
 import { Route as AuthenticatedCardsPersonIdRouteImport } from './routes/_authenticated/cards.$personId'
-import { Route as AuthenticatedQuantifiedSelfIndexRouteImport } from './routes/_authenticated/quantified-self.index'
-import { Route as AuthenticatedQuantifiedSelfMacroRouteImport } from './routes/_authenticated/quantified-self.macro'
-import { Route as AuthenticatedQuantifiedSelfMicroRouteImport } from './routes/_authenticated/quantified-self.micro'
 import { Route as AuthenticatedWorkspacesWorkspaceIdRouteImport } from './routes/_authenticated/workspaces.$workspaceId'
 import { Route as AuthenticatedWorkspacesWorkspaceIdPeopleRouteImport } from './routes/_authenticated/workspaces.$workspaceId_.people'
 
@@ -59,6 +58,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -67,6 +71,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsConditionsRoute = TermsConditionsRouteImport.update({
+  id: '/terms-conditions',
+  path: '/terms-conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAuditRoute = AuthenticatedAuditRouteImport.update({
@@ -104,6 +113,11 @@ const AuthenticatedImageryRoute = AuthenticatedImageryRouteImport.update({
   path: '/imagery',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMilestonesRoute = AuthenticatedMilestonesRouteImport.update({
+  id: '/milestones',
+  path: '/milestones',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOfficeRoute = AuthenticatedOfficeRouteImport.update({
   id: '/office',
   path: '/office',
@@ -124,12 +138,6 @@ const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedQuantifiedSelfRoute =
-  AuthenticatedQuantifiedSelfRouteImport.update({
-    id: '/quantified-self',
-    path: '/quantified-self',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedQueueRoute = AuthenticatedQueueRouteImport.update({
   id: '/queue',
   path: '/queue',
@@ -167,24 +175,6 @@ const AuthenticatedCardsPersonIdRoute =
     path: '/cards/$personId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedQuantifiedSelfIndexRoute =
-  AuthenticatedQuantifiedSelfIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedQuantifiedSelfRoute,
-  } as any)
-const AuthenticatedQuantifiedSelfMacroRoute =
-  AuthenticatedQuantifiedSelfMacroRouteImport.update({
-    id: '/macro',
-    path: '/macro',
-    getParentRoute: () => AuthenticatedQuantifiedSelfRoute,
-  } as any)
-const AuthenticatedQuantifiedSelfMicroRoute =
-  AuthenticatedQuantifiedSelfMicroRouteImport.update({
-    id: '/micro',
-    path: '/micro',
-    getParentRoute: () => AuthenticatedQuantifiedSelfRoute,
-  } as any)
 const AuthenticatedWorkspacesWorkspaceIdRoute =
   AuthenticatedWorkspacesWorkspaceIdRouteImport.update({
     id: '/workspaces/$workspaceId',
@@ -202,8 +192,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/terms-conditions': typeof TermsConditionsRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/debrief': typeof AuthenticatedDebriefRoute
@@ -211,30 +203,29 @@ export interface FileRoutesByFullPath {
   '/goals': typeof AuthenticatedGoalsRoute
   '/home': typeof AuthenticatedHomeRoute
   '/imagery': typeof AuthenticatedImageryRoute
+  '/milestones': typeof AuthenticatedMilestonesRoute
   '/office': typeof AuthenticatedOfficeRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/projects': typeof AuthenticatedProjectsRoute
-  '/quantified-self': typeof AuthenticatedQuantifiedSelfRouteWithChildren
   '/queue': typeof AuthenticatedQueueRoute
   '/relationships': typeof AuthenticatedRelationshipsRoute
   '/security': typeof AuthenticatedSecurityRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/world': typeof AuthenticatedWorldRoute
   '/cards/$personId': typeof AuthenticatedCardsPersonIdRoute
-  '/quantified-self/macro': typeof AuthenticatedQuantifiedSelfMacroRoute
-  '/quantified-self/micro': typeof AuthenticatedQuantifiedSelfMicroRoute
   '/workspaces/$workspaceId': typeof AuthenticatedWorkspacesWorkspaceIdRoute
   '/cards/': typeof AuthenticatedCardsIndexRoute
-  '/quantified-self/': typeof AuthenticatedQuantifiedSelfIndexRoute
   '/workspaces/$workspaceId/people': typeof AuthenticatedWorkspacesWorkspaceIdPeopleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/terms-conditions': typeof TermsConditionsRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/debrief': typeof AuthenticatedDebriefRoute
@@ -242,6 +233,7 @@ export interface FileRoutesByTo {
   '/goals': typeof AuthenticatedGoalsRoute
   '/home': typeof AuthenticatedHomeRoute
   '/imagery': typeof AuthenticatedImageryRoute
+  '/milestones': typeof AuthenticatedMilestonesRoute
   '/office': typeof AuthenticatedOfficeRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/progress': typeof AuthenticatedProgressRoute
@@ -252,11 +244,8 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/world': typeof AuthenticatedWorldRoute
   '/cards/$personId': typeof AuthenticatedCardsPersonIdRoute
-  '/quantified-self/macro': typeof AuthenticatedQuantifiedSelfMacroRoute
-  '/quantified-self/micro': typeof AuthenticatedQuantifiedSelfMicroRoute
   '/workspaces/$workspaceId': typeof AuthenticatedWorkspacesWorkspaceIdRoute
   '/cards': typeof AuthenticatedCardsIndexRoute
-  '/quantified-self': typeof AuthenticatedQuantifiedSelfIndexRoute
   '/workspaces/$workspaceId/people': typeof AuthenticatedWorkspacesWorkspaceIdPeopleRoute
 }
 export interface FileRoutesById {
@@ -265,8 +254,10 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/terms-conditions': typeof TermsConditionsRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/debrief': typeof AuthenticatedDebriefRoute
@@ -274,22 +265,19 @@ export interface FileRoutesById {
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/imagery': typeof AuthenticatedImageryRoute
+  '/_authenticated/milestones': typeof AuthenticatedMilestonesRoute
   '/_authenticated/office': typeof AuthenticatedOfficeRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
-  '/_authenticated/quantified-self': typeof AuthenticatedQuantifiedSelfRouteWithChildren
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/relationships': typeof AuthenticatedRelationshipsRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/world': typeof AuthenticatedWorldRoute
   '/_authenticated/cards/$personId': typeof AuthenticatedCardsPersonIdRoute
-  '/_authenticated/quantified-self/macro': typeof AuthenticatedQuantifiedSelfMacroRoute
-  '/_authenticated/quantified-self/micro': typeof AuthenticatedQuantifiedSelfMicroRoute
   '/_authenticated/workspaces/$workspaceId': typeof AuthenticatedWorkspacesWorkspaceIdRoute
   '/_authenticated/cards/': typeof AuthenticatedCardsIndexRoute
-  '/_authenticated/quantified-self/': typeof AuthenticatedQuantifiedSelfIndexRoute
   '/_authenticated/workspaces/$workspaceId_/people': typeof AuthenticatedWorkspacesWorkspaceIdPeopleRoute
 }
 export interface FileRouteTypes {
@@ -298,8 +286,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/onboarding'
+    | '/privacy-policy'
     | '/reset-password'
     | '/signup'
+    | '/terms-conditions'
     | '/audit'
     | '/calendar'
     | '/debrief'
@@ -307,30 +297,29 @@ export interface FileRouteTypes {
     | '/goals'
     | '/home'
     | '/imagery'
+    | '/milestones'
     | '/office'
     | '/profile'
     | '/progress'
     | '/projects'
-    | '/quantified-self'
     | '/queue'
     | '/relationships'
     | '/security'
     | '/settings'
     | '/world'
     | '/cards/$personId'
-    | '/quantified-self/macro'
-    | '/quantified-self/micro'
     | '/workspaces/$workspaceId'
     | '/cards/'
-    | '/quantified-self/'
     | '/workspaces/$workspaceId/people'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/onboarding'
+    | '/privacy-policy'
     | '/reset-password'
     | '/signup'
+    | '/terms-conditions'
     | '/audit'
     | '/calendar'
     | '/debrief'
@@ -338,6 +327,7 @@ export interface FileRouteTypes {
     | '/goals'
     | '/home'
     | '/imagery'
+    | '/milestones'
     | '/office'
     | '/profile'
     | '/progress'
@@ -348,11 +338,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/world'
     | '/cards/$personId'
-    | '/quantified-self/macro'
-    | '/quantified-self/micro'
     | '/workspaces/$workspaceId'
     | '/cards'
-    | '/quantified-self'
     | '/workspaces/$workspaceId/people'
   id:
     | '__root__'
@@ -360,8 +347,10 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/onboarding'
+    | '/privacy-policy'
     | '/reset-password'
     | '/signup'
+    | '/terms-conditions'
     | '/_authenticated/audit'
     | '/_authenticated/calendar'
     | '/_authenticated/debrief'
@@ -369,22 +358,19 @@ export interface FileRouteTypes {
     | '/_authenticated/goals'
     | '/_authenticated/home'
     | '/_authenticated/imagery'
+    | '/_authenticated/milestones'
     | '/_authenticated/office'
     | '/_authenticated/profile'
     | '/_authenticated/progress'
     | '/_authenticated/projects'
-    | '/_authenticated/quantified-self'
     | '/_authenticated/queue'
     | '/_authenticated/relationships'
     | '/_authenticated/security'
     | '/_authenticated/settings'
     | '/_authenticated/world'
     | '/_authenticated/cards/$personId'
-    | '/_authenticated/quantified-self/macro'
-    | '/_authenticated/quantified-self/micro'
     | '/_authenticated/workspaces/$workspaceId'
     | '/_authenticated/cards/'
-    | '/_authenticated/quantified-self/'
     | '/_authenticated/workspaces/$workspaceId_/people'
   fileRoutesById: FileRoutesById
 }
@@ -393,8 +379,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  TermsConditionsRoute: typeof TermsConditionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -427,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -439,6 +434,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms-conditions': {
+      id: '/terms-conditions'
+      path: '/terms-conditions'
+      fullPath: '/terms-conditions'
+      preLoaderRoute: typeof TermsConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/audit': {
@@ -490,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedImageryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/milestones': {
+      id: '/_authenticated/milestones'
+      path: '/milestones'
+      fullPath: '/milestones'
+      preLoaderRoute: typeof AuthenticatedMilestonesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/office': {
       id: '/_authenticated/office'
       path: '/office'
@@ -516,13 +525,6 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof AuthenticatedProjectsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/quantified-self': {
-      id: '/_authenticated/quantified-self'
-      path: '/quantified-self'
-      fullPath: '/quantified-self'
-      preLoaderRoute: typeof AuthenticatedQuantifiedSelfRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/queue': {
@@ -574,27 +576,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCardsPersonIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/quantified-self/': {
-      id: '/_authenticated/quantified-self/'
-      path: '/'
-      fullPath: '/quantified-self/'
-      preLoaderRoute: typeof AuthenticatedQuantifiedSelfIndexRouteImport
-      parentRoute: typeof AuthenticatedQuantifiedSelfRoute
-    }
-    '/_authenticated/quantified-self/macro': {
-      id: '/_authenticated/quantified-self/macro'
-      path: '/macro'
-      fullPath: '/quantified-self/macro'
-      preLoaderRoute: typeof AuthenticatedQuantifiedSelfMacroRouteImport
-      parentRoute: typeof AuthenticatedQuantifiedSelfRoute
-    }
-    '/_authenticated/quantified-self/micro': {
-      id: '/_authenticated/quantified-self/micro'
-      path: '/micro'
-      fullPath: '/quantified-self/micro'
-      preLoaderRoute: typeof AuthenticatedQuantifiedSelfMicroRouteImport
-      parentRoute: typeof AuthenticatedQuantifiedSelfRoute
-    }
     '/_authenticated/workspaces/$workspaceId': {
       id: '/_authenticated/workspaces/$workspaceId'
       path: '/workspaces/$workspaceId'
@@ -612,27 +593,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedQuantifiedSelfRouteChildren {
-  AuthenticatedQuantifiedSelfMacroRoute: typeof AuthenticatedQuantifiedSelfMacroRoute
-  AuthenticatedQuantifiedSelfMicroRoute: typeof AuthenticatedQuantifiedSelfMicroRoute
-  AuthenticatedQuantifiedSelfIndexRoute: typeof AuthenticatedQuantifiedSelfIndexRoute
-}
-
-const AuthenticatedQuantifiedSelfRouteChildren: AuthenticatedQuantifiedSelfRouteChildren =
-  {
-    AuthenticatedQuantifiedSelfMacroRoute:
-      AuthenticatedQuantifiedSelfMacroRoute,
-    AuthenticatedQuantifiedSelfMicroRoute:
-      AuthenticatedQuantifiedSelfMicroRoute,
-    AuthenticatedQuantifiedSelfIndexRoute:
-      AuthenticatedQuantifiedSelfIndexRoute,
-  }
-
-const AuthenticatedQuantifiedSelfRouteWithChildren =
-  AuthenticatedQuantifiedSelfRoute._addFileChildren(
-    AuthenticatedQuantifiedSelfRouteChildren,
-  )
-
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
@@ -641,11 +601,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedImageryRoute: typeof AuthenticatedImageryRoute
+  AuthenticatedMilestonesRoute: typeof AuthenticatedMilestonesRoute
   AuthenticatedOfficeRoute: typeof AuthenticatedOfficeRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
-  AuthenticatedQuantifiedSelfRoute: typeof AuthenticatedQuantifiedSelfRouteWithChildren
   AuthenticatedQueueRoute: typeof AuthenticatedQueueRoute
   AuthenticatedRelationshipsRoute: typeof AuthenticatedRelationshipsRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
@@ -665,12 +625,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedImageryRoute: AuthenticatedImageryRoute,
+  AuthenticatedMilestonesRoute: AuthenticatedMilestonesRoute,
   AuthenticatedOfficeRoute: AuthenticatedOfficeRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
-  AuthenticatedQuantifiedSelfRoute:
-    AuthenticatedQuantifiedSelfRouteWithChildren,
   AuthenticatedQueueRoute: AuthenticatedQueueRoute,
   AuthenticatedRelationshipsRoute: AuthenticatedRelationshipsRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
@@ -692,8 +651,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  TermsConditionsRoute: TermsConditionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

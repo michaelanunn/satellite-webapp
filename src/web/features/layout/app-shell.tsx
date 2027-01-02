@@ -5,10 +5,9 @@ import { AppSidebar } from "@/features/layout/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { supabase } from "@/integrations/supabase/client";
 import { useRedact } from "@/hooks/use-redact";
-import { listCompanies } from "@/lib/projects/companies-local";
+import { useSpaceShortcuts } from "@/hooks/use-space-switcher";
 import {
   setActiveWorkspaceId,
-  spaceShortcutIndex,
   workspaceIdFromPath,
 } from "@/lib/projects/space-local";
 import { cn } from "@/lib/utils";
@@ -24,27 +23,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
     if (fromPath) setActiveWorkspaceId(fromPath);
   }, [pathname]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const slot = spaceShortcutIndex(event);
-      if (slot === null) return;
-      event.preventDefault();
-      if (slot === 1) {
-        setActiveWorkspaceId(null);
-        void navigate({ to: "/home" });
-        return;
-      }
-      const company = listCompanies()[slot - 2];
-      if (!company) return;
-      setActiveWorkspaceId(company.workspace.id);
-      void navigate({
-        to: "/workspaces/$workspaceId/people",
-        params: { workspaceId: company.workspace.id },
-      });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [navigate]);
+  useSpaceShortcuts();
 
   useLayoutEffect(() => {
     document.documentElement.dataset["appShell"] = "";
@@ -70,7 +49,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
   // the page actually being rendered, so Projects never flashes in the World's layout.
   const renderedPath = useMatches({ select: (matches) => matches.at(-1)?.pathname ?? pathname });
   const layout =
-    renderedPath === "/world" || renderedPath === "/economics"
+    renderedPath === "/world" || renderedPath === "/economics" || renderedPath === "/office"
       ? "bleed"
       : renderedPath === "/relationships" ||
           renderedPath === "/projects" ||
@@ -78,7 +57,10 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
           renderedPath === "/imagery" ||
           renderedPath === "/settings" ||
           renderedPath === "/calendar" ||
-          renderedPath.startsWith("/quantified-self")
+          renderedPath === "/progress" ||
+          renderedPath === "/milestones" ||
+          renderedPath === "/profile" ||
+          renderedPath === "/security"
         ? "wide"
         : "page";
 

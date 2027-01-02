@@ -4,21 +4,17 @@ import {
   asSpendCategory,
   EMPTY_BANK_PROFILE,
   type BankAccount,
+  type BankItem,
   type BankProfile,
   type BankSnapshot,
   type BankTransaction,
 } from "@/lib/core/spending";
-import type { Json } from "@/integrations/supabase/types";
 import { fail, type Db } from "./client";
 
 function missingTable(error: { message?: string; code?: string } | null): boolean {
-  const message = error?.message ?? "";
   return (
-    error?.code === "42P01" ||
-    error?.code === "PGRST205" ||
-    /bank_(profile|accounts|transactions)/i.test(message) ||
-    /plaid_items/i.test(message) ||
-    /schema cache/i.test(message)
+    ["42P01", "42703", "PGRST204", "PGRST205"].includes(error?.code ?? "") ||
+    /schema cache/i.test(error?.message ?? "")
   );
 }
 
@@ -33,19 +29,57 @@ function asDirection(value: string): "in" | "out" {
   return value === "in" ? "in" : "out";
 }
 
+const TX_PAGE = 1000;
+const TX_MAX = 10_000;
+
+/** The database returns at most 1000 rows per request, so read in pages. */
+async function loadTransactionRows(db: Db) {
+  const rows = [];
+  for (let from = 0; from < TX_MAX; from += TX_PAGE) {
+    const page = await db
+      .from("bank_transactions")
+      .select(
+        "id,account_id,stripe_transaction_id,amount,direction,description,merchant,category,transacted_on,pending",
+      )
+      .order("transacted_on", { ascending: false })
+      .order("id")
+      .range(from, from + TX_PAGE - 1);
+    if (page.error) {
+      if (missingTable(page.error)) throw new BankTablesMissing();
+      fail("Could not load bank transactions", page.error);
+    }
+    rows.push(...page.data);
+    if (page.data.length < TX_PAGE) break;
+  }
+  return rows;
+}
+
+export async function setBankItemAutoSync(db: Db, itemId: string, on: boolean): Promise<void> {
+  const { error } = await db.from("bank_items").update({ auto_sync: on }).eq("item_id", itemId);
+  if (error) fail("Could not change auto-sync", error);
+}
+
 export async function loadBankSnapshot(db: Db): Promise<BankSnapshot> {
   const profileResult = await db
     .from("bank_profile")
-    .select("source,stripe_customer_id,plaid_items,last_synced_at")
+    .select("source,stripe_customer_id,last_synced_at")
     .maybeSingle();
   if (profileResult.error) {
     if (missingTable(profileResult.error)) throw new BankTablesMissing();
     fail("Could not load bank connection", profileResult.error);
   }
+  const itemsResult = await db
+    .from("bank_items")
+    .select("item_id,institution_name,status,history_ready,auto_sync,last_synced_at")
+    .order("created_at");
+  if (itemsResult.error) {
+    if (missingTable(itemsResult.error)) throw new BankTablesMissing();
+    fail("Could not load linked banks", itemsResult.error);
+  }
   const accountsResult = await db
     .from("bank_accounts")
     .select(
-      "id,stripe_account_id,institution_name,display_name,last4,kind,subtype,current_balance,available_balance,currency,status",
+      "id,stripe_account_id,plaid_item_id,institution_name,display_name,last4,kind,subtype,current_balance,available_balance,currency,status",
     )
     .order("institution_name")
     .limit(50);
@@ -53,25 +87,12 @@ export async function loadBankSnapshot(db: Db): Promise<BankSnapshot> {
     if (missingTable(accountsResult.error)) throw new BankTablesMissing();
     fail("Could not load bank accounts", accountsResult.error);
   }
-  const txResult = await db
-    .from("bank_transactions")
-    .select(
-      "id,account_id,stripe_transaction_id,amount,direction,description,merchant,category,transacted_on,pending",
-    )
-    .order("transacted_on", { ascending: false })
-    .limit(2000);
-  if (txResult.error) {
-    if (missingTable(txResult.error)) throw new BankTablesMissing();
-    fail("Could not load bank transactions", txResult.error);
-  }
+  const txRows = await loadTransactionRows(db);
 
   const profile: BankProfile = profileResult.data
     ? {
         source: asBankSource(profileResult.data.source),
         stripe_customer_id: profileResult.data.stripe_customer_id,
-        plaid_items: Array.isArray(profileResult.data.plaid_items)
-          ? (profileResult.data.plaid_items as unknown as BankProfile["plaid_items"])
-          : [],
         last_synced_at: profileResult.data.last_synced_at,
       }
     : { ...EMPTY_BANK_PROFILE };
@@ -79,6 +100,7 @@ export async function loadBankSnapshot(db: Db): Promise<BankSnapshot> {
   const accounts: BankAccount[] = (accountsResult.data ?? []).map((row) => ({
     id: row.id,
     stripe_account_id: row.stripe_account_id,
+    plaid_item_id: row.plaid_item_id,
     institution_name: row.institution_name,
     display_name: row.display_name,
     last4: row.last4,
@@ -90,7 +112,7 @@ export async function loadBankSnapshot(db: Db): Promise<BankSnapshot> {
     status: row.status,
   }));
 
-  const transactions: BankTransaction[] = (txResult.data ?? []).map((row) => ({
+  const transactions: BankTransaction[] = txRows.map((row) => ({
     id: row.id,
     account_id: row.account_id,
     stripe_transaction_id: row.stripe_transaction_id,
@@ -103,83 +125,12 @@ export async function loadBankSnapshot(db: Db): Promise<BankSnapshot> {
     pending: row.pending,
   }));
 
-  return { profile, accounts, transactions };
-}
+  const items: BankItem[] = (itemsResult.data ?? []).map((row) => ({
+    ...row,
+    status: row.status === "reconnect" ? "reconnect" : "active",
+  }));
 
-export async function saveBankSnapshot(db: Db, snapshot: BankSnapshot): Promise<BankSnapshot> {
-  const profileWrite = await db.from("bank_profile").upsert(
-    {
-      source: snapshot.profile.source,
-      stripe_customer_id: snapshot.profile.stripe_customer_id,
-      plaid_items: snapshot.profile.plaid_items as unknown as Json,
-      last_synced_at: snapshot.profile.last_synced_at,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" },
-  );
-  if (profileWrite.error) {
-    if (missingTable(profileWrite.error)) throw new BankTablesMissing();
-    fail("Could not save bank connection", profileWrite.error);
-  }
-
-  const clearTx = await db.from("bank_transactions").delete().not("user_id", "is", null);
-  if (clearTx.error) {
-    if (missingTable(clearTx.error)) throw new BankTablesMissing();
-    fail("Could not refresh bank transactions", clearTx.error);
-  }
-  const clearAccounts = await db.from("bank_accounts").delete().not("user_id", "is", null);
-  if (clearAccounts.error) {
-    if (missingTable(clearAccounts.error)) throw new BankTablesMissing();
-    fail("Could not refresh bank accounts", clearAccounts.error);
-  }
-
-  if (snapshot.accounts.length > 0) {
-    const inserted = await db
-      .from("bank_accounts")
-      .insert(
-        snapshot.accounts.map((account) => ({
-          id: account.id,
-          stripe_account_id: account.stripe_account_id,
-          institution_name: account.institution_name,
-          display_name: account.display_name,
-          last4: account.last4,
-          kind: account.kind,
-          subtype: account.subtype,
-          current_balance: account.current_balance,
-          available_balance: account.available_balance,
-          currency: account.currency,
-          status: account.status,
-        })),
-      )
-      .select("id");
-    if (inserted.error) {
-      if (missingTable(inserted.error)) throw new BankTablesMissing();
-      fail("Could not save bank accounts", inserted.error);
-    }
-  }
-
-  if (snapshot.transactions.length > 0) {
-    const inserted = await db.from("bank_transactions").insert(
-      snapshot.transactions.map((row) => ({
-        id: row.id,
-        account_id: row.account_id,
-        stripe_transaction_id: row.stripe_transaction_id,
-        amount: row.amount,
-        direction: row.direction,
-        description: row.description,
-        merchant: row.merchant,
-        category: row.category,
-        transacted_on: row.transacted_on,
-        pending: row.pending,
-      })),
-    );
-    if (inserted.error) {
-      if (missingTable(inserted.error)) throw new BankTablesMissing();
-      fail("Could not save bank transactions", inserted.error);
-    }
-  }
-
-  return loadBankSnapshot(db);
+  return { profile, items, accounts, transactions };
 }
 
 export async function clearBankSnapshot(db: Db): Promise<void> {

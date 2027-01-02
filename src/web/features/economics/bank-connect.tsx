@@ -1,16 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Landmark, RefreshCw } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  connectPlaidBank,
-  connectSampleBank,
-  disconnectLinkedBank,
-  readLinkReady,
-  useBankConnectFns,
-} from "@/lib/bank/bank-connect";
+import { useBankActions } from "@/lib/bank/bank-connect";
 import { formatMoney } from "@/lib/core/economics";
 import type { BankSnapshot } from "@/lib/core/spending";
 
@@ -21,72 +12,12 @@ export function BankConnectPanel({
   snapshot: BankSnapshot;
   hidden: boolean;
 }) {
-  const queryClient = useQueryClient();
-  const fns = useBankConnectFns();
-  const linkReady = useQuery({
-    queryKey: ["bank", "link-ready"],
-    queryFn: () => readLinkReady(fns.getConfig),
-  });
-  const [busy, setBusy] = useState(false);
-  const connected = snapshot.accounts.length > 0;
+  const bank = useBankActions(snapshot);
+  const real = snapshot.items.length > 0;
+  const connected = snapshot.accounts.length > 0 || real;
+  const reconnect = snapshot.items.filter((item) => item.status === "reconnect");
   const show = (amount: number) => (hidden ? "••" : formatMoney(amount));
-
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["bank"] });
-
-  const linkAccounts = useMutation({
-    mutationFn: () =>
-      connectPlaidBank({
-        createToken: fns.createToken,
-        exchange: fns.exchange,
-        existingItems: snapshot.profile.source === "plaid" ? snapshot.profile.plaid_items : [],
-      }),
-    onSuccess: () => {
-      refresh();
-      toast.success("Accounts linked");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not link those accounts"),
-  });
-
-  const linkSample = useMutation({
-    mutationFn: connectSampleBank,
-    onSuccess: () => {
-      refresh();
-      toast.success("Sample banks loaded");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not load sample banks"),
-  });
-
-  const sync = useMutation({
-    mutationFn: async () => {
-      if (snapshot.profile.source !== "plaid" || snapshot.profile.plaid_items.length === 0) {
-        return connectSampleBank();
-      }
-      const next = await fns.sync({ data: { items: snapshot.profile.plaid_items } });
-      const { persistBank } = await import("@/lib/bank/bank-store");
-      return persistBank(next);
-    },
-    onSuccess: () => {
-      refresh();
-      toast.success("Spending refreshed");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not refresh spending"),
-  });
-
-  const unlink = useMutation({
-    mutationFn: () => disconnectLinkedBank(snapshot, fns.disconnectRemote),
-    onSuccess: () => {
-      refresh();
-      toast.success("Accounts disconnected");
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not disconnect those accounts"),
-  });
-
-  const pending =
-    busy || linkAccounts.isPending || linkSample.isPending || sync.isPending || unlink.isPending;
+  const pending = bank.pending;
 
   return (
     <div className="flex flex-col gap-4">
@@ -98,37 +29,38 @@ export function BankConnectPanel({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {linkReady.data ? (
-            <Button
-              type="button"
-              disabled={pending}
-              onClick={() => {
-                setBusy(true);
-                linkAccounts.mutate(undefined, { onSettled: () => setBusy(false) });
-              }}
-            >
-              <Landmark />
-              {connected && snapshot.profile.source === "plaid" ? "Link another account" : "Link"}
-            </Button>
-          ) : null}
-          <Button
-            type="button"
-            variant={linkReady.data ? "outline" : "default"}
-            disabled={pending}
-            onClick={() => linkSample.mutate()}
-          >
-            Use sample banks
+          <Button type="button" disabled={pending} onClick={() => bank.link.mutate(undefined)}>
+            <Landmark />
+            {real ? "Link another account" : "Link"}
           </Button>
         </div>
       </div>
 
-      {!linkReady.data ? (
+      {bank.config?.ready && bank.config.sandbox ? (
         <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
-          Link keys are not on this server yet. Add PLAID_CLIENT_ID and PLAID_SECRET to connect
-          Capital One, Bank of America, and other cards. Sample banks still fill the Economics
-          spending view.
+          Test mode: only pretend banks work. Sign in with user_good and pass_good.
         </p>
       ) : null}
+
+      {reconnect.map((item) => (
+        <div
+          key={item.item_id}
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2"
+        >
+          <p className="text-sm">
+            {item.institution_name} needs you to sign in again to keep updating.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() => bank.link.mutate(item.item_id)}
+          >
+            Reconnect
+          </Button>
+        </div>
+      ))}
 
       {connected ? (
         <div className="flex flex-col gap-3">
@@ -142,9 +74,13 @@ export function BankConnectPanel({
                   <p className="text-sm font-medium">
                     {account.institution_name} · {account.display_name}
                   </p>
-                  <Badge className="border-transparent bg-positive-soft text-positive">
-                    {snapshot.profile.source === "demo" ? "Sample" : "Connected"}
-                  </Badge>
+                  {account.status === "active" ? (
+                    <Badge className="border-transparent bg-positive-soft text-positive">
+                      {snapshot.profile.source === "demo" ? "Sample" : "Connected"}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline">Needs attention</Badge>
+                  )}
                 </div>
                 <p className="text-sm text-muted-foreground">
                   {account.subtype || account.kind}
@@ -155,20 +91,22 @@ export function BankConnectPanel({
             </div>
           ))}
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pending}
-              onClick={() => sync.mutate()}
-            >
-              <RefreshCw />
-              Refresh spending
-            </Button>
+            {real ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending}
+                onClick={() => bank.sync.mutate(undefined)}
+              >
+                <RefreshCw />
+                Refresh spending
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="ghost"
               disabled={pending}
-              onClick={() => unlink.mutate()}
+              onClick={() => bank.unlink.mutate(undefined)}
             >
               Disconnect accounts
             </Button>

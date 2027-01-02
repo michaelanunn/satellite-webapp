@@ -21,12 +21,36 @@ export const CURRENCIES = [
 ] as const;
 
 export const TIMEZONES = [
-  { value: "utc-8", label: "(UTC-08:00) Pacific Time — Los Angeles" },
-  { value: "utc-7", label: "(UTC-07:00) Mountain Time — Denver" },
-  { value: "utc-6", label: "(UTC-06:00) Central Time — Chicago" },
-  { value: "utc-5", label: "(UTC-05:00) Eastern Time — New York" },
-  { value: "utc+0", label: "(UTC+00:00) Greenwich Mean Time — London" },
-  { value: "utc+1", label: "(UTC+01:00) Central European Time — Paris" },
+  {
+    value: "utc-8",
+    label: "(UTC-08:00) Pacific Time — Los Angeles",
+    zone: "America/Los_Angeles",
+  },
+  {
+    value: "utc-7",
+    label: "(UTC-07:00) Mountain Time — Denver",
+    zone: "America/Denver",
+  },
+  {
+    value: "utc-6",
+    label: "(UTC-06:00) Central Time — Chicago",
+    zone: "America/Chicago",
+  },
+  {
+    value: "utc-5",
+    label: "(UTC-05:00) Eastern Time — New York",
+    zone: "America/New_York",
+  },
+  {
+    value: "utc+0",
+    label: "(UTC+00:00) Greenwich Mean Time — London",
+    zone: "Europe/London",
+  },
+  {
+    value: "utc+1",
+    label: "(UTC+01:00) Central European Time — Paris",
+    zone: "Europe/Paris",
+  },
 ] as const;
 
 export const MONTHS = [
@@ -50,45 +74,6 @@ export const RISK_PROFILES = [
   { value: "aggressive", label: "Aggressive" },
 ] as const;
 
-export const NOTIFY_CHANNELS = ["email", "push", "sms"] as const;
-export type NotifyChannel = (typeof NOTIFY_CHANNELS)[number];
-
-export const NOTIFY_CATEGORIES = [
-  {
-    id: "transactions",
-    label: "Transactions",
-    description: "New charges, transfers and pending payments",
-  },
-  {
-    id: "budgets",
-    label: "Budgets & Goals",
-    description: "Budget limits reached and savings goal milestones",
-  },
-  {
-    id: "security",
-    label: "Security Alerts",
-    description: "Suspicious activity and new device sign-ins",
-  },
-  {
-    id: "bills",
-    label: "Bill Reminders",
-    description: "Upcoming and overdue bill payments",
-  },
-  {
-    id: "product",
-    label: "Product Updates",
-    description: "New features, tips and product announcements",
-  },
-] as const;
-
-export type NotifyCategoryId = (typeof NOTIFY_CATEGORIES)[number]["id"];
-
-export interface ChannelPrefs {
-  email: boolean;
-  push: boolean;
-  sms: boolean;
-}
-
 export interface AccountPrefs {
   language: string;
   currency: string;
@@ -101,19 +86,7 @@ export interface AccountPrefs {
   twoFactor: boolean;
   pinLock: boolean;
   dataSharing: boolean;
-  quietHours: boolean;
-  quietFrom: string;
-  quietTo: string;
-  notifications: Record<NotifyCategoryId, ChannelPrefs>;
 }
-
-const DEFAULT_CHANNELS: Record<NotifyCategoryId, ChannelPrefs> = {
-  transactions: { email: true, push: true, sms: false },
-  budgets: { email: true, push: true, sms: false },
-  security: { email: true, push: true, sms: true },
-  bills: { email: true, push: false, sms: false },
-  product: { email: false, push: false, sms: false },
-};
 
 export const DEFAULT_ACCOUNT_PREFS: AccountPrefs = {
   language: "en",
@@ -127,10 +100,6 @@ export const DEFAULT_ACCOUNT_PREFS: AccountPrefs = {
   twoFactor: true,
   pinLock: false,
   dataSharing: true,
-  quietHours: true,
-  quietFrom: "22:00",
-  quietTo: "07:00",
-  notifications: DEFAULT_CHANNELS,
 };
 
 function asString(value: unknown, fallback: string): string {
@@ -141,21 +110,9 @@ function asBool(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
 
-function asChannels(value: unknown, fallback: ChannelPrefs): ChannelPrefs {
-  if (!value || typeof value !== "object") return fallback;
-  const row = value as Partial<ChannelPrefs>;
-  return {
-    email: asBool(row.email, fallback.email),
-    push: asBool(row.push, fallback.push),
-    sms: asBool(row.sms, fallback.sms),
-  };
-}
-
 export function parseAccountPrefs(raw: unknown): AccountPrefs {
-  if (!raw || typeof raw !== "object")
-    return { ...DEFAULT_ACCOUNT_PREFS, notifications: { ...DEFAULT_CHANNELS } };
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_ACCOUNT_PREFS };
   const row = raw as Partial<AccountPrefs>;
-  const notes = row.notifications && typeof row.notifications === "object" ? row.notifications : {};
   return {
     language: LANGUAGES.some((item) => item.value === row.language)
       ? (row.language as string)
@@ -178,22 +135,6 @@ export function parseAccountPrefs(raw: unknown): AccountPrefs {
     twoFactor: asBool(row.twoFactor, DEFAULT_ACCOUNT_PREFS.twoFactor),
     pinLock: asBool(row.pinLock, false),
     dataSharing: asBool(row.dataSharing, DEFAULT_ACCOUNT_PREFS.dataSharing),
-    quietHours: asBool(row.quietHours, DEFAULT_ACCOUNT_PREFS.quietHours),
-    quietFrom: asString(row.quietFrom, DEFAULT_ACCOUNT_PREFS.quietFrom).slice(0, 5),
-    quietTo: asString(row.quietTo, DEFAULT_ACCOUNT_PREFS.quietTo).slice(0, 5),
-    notifications: {
-      transactions: asChannels(
-        (notes as Record<string, unknown>)["transactions"],
-        DEFAULT_CHANNELS.transactions,
-      ),
-      budgets: asChannels((notes as Record<string, unknown>)["budgets"], DEFAULT_CHANNELS.budgets),
-      security: asChannels(
-        (notes as Record<string, unknown>)["security"],
-        DEFAULT_CHANNELS.security,
-      ),
-      bills: asChannels((notes as Record<string, unknown>)["bills"], DEFAULT_CHANNELS.bills),
-      product: asChannels((notes as Record<string, unknown>)["product"], DEFAULT_CHANNELS.product),
-    },
   };
 }
 
@@ -220,6 +161,12 @@ export function readAccountPrefs(): AccountPrefs {
     fiscalYearStart: space.fiscalYearStart,
     dataSharing: space.dataSharing,
   };
+}
+
+/** The time zone chosen in Settings, by name so that daylight saving is followed. */
+export function accountTimeZone(): string {
+  const chosen = readAccountPrefs().timezone;
+  return TIMEZONES.find((item) => item.value === chosen)?.zone ?? "America/New_York";
 }
 
 export function writeAccountPrefs(prefs: AccountPrefs): void {
@@ -272,11 +219,6 @@ export function readAccountPhoto(): string | null {
   } catch {
     return null;
   }
-}
-
-export function writeAccountPhoto(dataUrl: string | null): void {
-  if (!dataUrl) localStorage.removeItem(ACCOUNT_PHOTO_KEY);
-  else localStorage.setItem(ACCOUNT_PHOTO_KEY, dataUrl);
 }
 
 export function initialsFrom(name: string, email: string): string {
